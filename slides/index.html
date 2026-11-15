@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLexus: AI Agent trong Quản lý Sự cố</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#11161d; --navy2:#1b232c; --navy-border:#2a323c;
+    --ivory:#f6f4ef; --ivory2:#ece8df; --ivory-border:#d9d4c7;
+    --amber:#f2a541; --amber-dark:#b4760f; --amber-deep:#5b4418;
+    --text-light:#f3f1ea; --text-light-soft:#b9c2cb;
+    --text-dark:#14181f; --text-dark-soft:#5b6672; --text-dark-soft2:#8a8372;
+    --blue-fill:#cfe3ff; --blue-border:#9cc0ea;
+    --amber-fill:#fbe3b4; --amber-fill-border:#e8b65a;
+    --green-fill:#d8f0e6; --green-border:#8fd1b5;
+    --sans:'IBM Plex Sans', sans-serif; --mono:'JetBrains Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;background:#05070a;font-family:var(--sans);}
+  .viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;box-shadow:0 40px 120px rgba(0,0,0,.55);}
+  .slide{position:absolute;inset:0;display:none;flex-direction:column;padding:128px;}
+  .slide.active{display:flex;}
+  .slide.footer-pad{padding-bottom:160px;}
+  .slide.dark{background:var(--navy);color:var(--text-light);}
+  .slide.light{background:var(--ivory);color:var(--text-dark);}
+  .slide.accent{background:var(--amber);color:var(--text-dark);}
+  .eyebrow{font-family:var(--mono);font-size:22px;font-weight:500;text-transform:uppercase;letter-spacing:2px;margin:0 0 14px;}
+  .slide.dark .eyebrow{color:var(--amber);}
+  .slide.light .eyebrow{color:var(--amber-dark);}
+  .slide.accent .eyebrow{color:var(--text-dark);}
+  h1,h2,h3,p{margin:0;}
+  .slide h2{font-size:52px;font-weight:600;line-height:1.15;}
+  .slide .header{margin-bottom:44px;}
+  .card{border-radius:20px;padding:32px;}
+  .slide.dark .card{background:var(--navy2);border:1px solid var(--navy-border);}
+  .slide.light .card{background:#fff;border:1px solid var(--ivory-border);}
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;}
+  .stat-number{font-family:var(--mono);font-size:56px;font-weight:600;color:var(--amber);margin-bottom:16px;}
+  .stat-label{font-size:22px;line-height:1.4;}
+  .slide.dark .stat-label{color:var(--text-light-soft);}
+  .reason-grid{display:flex;gap:32px;}
+  .reason-card{flex:1;display:flex;flex-direction:column;gap:18px;}
+  .reason-card svg{width:44px;height:44px;color:var(--amber);}
+  .reason-card h3{font-size:28px;font-weight:600;}
+  .reason-card p{font-size:23px;line-height:1.5;color:var(--text-light-soft);}
+  .callout{display:flex;align-items:center;gap:20px;border-radius:16px;padding:26px 34px;background:#2a2112;border:1px solid #4a3a1a;}
+  .callout svg{width:34px;height:34px;color:var(--amber);flex:none;}
+  .callout p{font-size:25px;line-height:1.5;color:var(--text-light);}
+  .flow-row{display:flex;align-items:stretch;gap:22px;}
+  .flow-box{flex:1;display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid var(--ivory-border);border-radius:20px;padding:30px;}
+  .flow-box svg{width:38px;height:38px;color:var(--amber-dark);}
+  .flow-box h3{font-size:24px;font-weight:600;color:var(--text-dark);}
+  .flow-box p{font-size:20px;line-height:1.4;color:var(--text-dark-soft);}
+  .flow-arrow{flex:none;width:44px;align-self:center;color:var(--ivory-border);}
+  .pill-row{display:flex;gap:22px;justify-content:center;margin-top:36px;}
+  .pill{font-family:var(--mono);font-size:20px;color:var(--text-dark);background:var(--ivory2);padding:12px 22px;border-radius:999px;}
+  .step-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;}
+  .step-card{display:flex;flex-direction:column;gap:10px;}
+  .step-num{font-family:var(--mono);font-size:21px;color:var(--amber);}
+  .step-card h3{font-size:27px;font-weight:600;}
+  .step-card p{font-size:21px;line-height:1.45;color:var(--text-light-soft);}
+  .note{font-size:23px;line-height:1.5;color:var(--text-light-soft);margin-top:28px;}
+  .diagram-wrap{position:relative;width:100%;height:410px;margin:4px 0 24px;}
+  .node{position:absolute;display:flex;align-items:center;justify-content:center;text-align:center;font-size:20px;padding:0 10px;border:1px solid transparent;}
+  .node.ellipse{border-radius:999px;background:var(--text-dark);color:#fff;}
+  .node.action{border-radius:14px;background:var(--blue-fill);border-color:var(--blue-border);color:var(--text-dark);}
+  .node.event{border-radius:14px;background:var(--green-fill);border-color:var(--green-border);color:var(--text-dark);}
+  .node.cond{background:var(--amber-fill);border-color:var(--amber-fill-border);color:var(--text-dark);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);}
+  .branch-label{position:absolute;font-size:19px;font-weight:600;}
+  .legend{display:flex;gap:40px;justify-content:center;}
+  .legend-item{display:flex;align-items:center;gap:12px;}
+  .legend-swatch{width:26px;height:26px;border-radius:8px;}
+  .legend-item p{font-size:20px;color:var(--text-dark-soft);}
+  .two-col{display:flex;gap:40px;}
+  .col{flex:1;display:flex;flex-direction:column;gap:22px;}
+  table.slide-table{border-collapse:collapse;width:100%;font-size:20px;}
+  table.slide-table th,table.slide-table td{text-align:left;padding:12px 14px;}
+  .slide.dark table.slide-table tr:nth-child(even){background:var(--navy2);}
+  .slide.light table.slide-table tr:nth-child(even){background:var(--ivory2);}
+  table.slide-table th{font-weight:600;}
+  .cs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;}
+  .cs-card{display:flex;flex-direction:column;gap:14px;}
+  .cs-card .tag{font-family:var(--mono);font-size:19px;color:var(--amber);}
+  .cs-card p{font-size:21px;line-height:1.5;color:var(--text-light-soft);}
+  .footer{position:absolute;left:128px;right:128px;bottom:64px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:20px;}
+  .slide.dark .footer{color:#6a7179;}
+  .slide.light .footer{color:var(--text-dark-soft2);}
+  .slide.accent .footer{color:var(--amber-deep);}
+  .cover-top{display:flex;flex-direction:column;gap:28px;}
+  .cover-top h1{font-size:150px;font-weight:700;line-height:1;}
+  .cover-top h2{font-size:42px;font-weight:500;line-height:1.25;color:var(--text-light-soft);}
+  .cover-top p.lead{font-size:27px;line-height:1.5;color:var(--text-light-soft);max-width:1300px;}
+  .cover-bottom{display:flex;flex-direction:column;gap:30px;margin-top:auto;}
+  .cover-bottom hr{border:none;border-top:1px solid var(--navy-border);}
+  .cover-meta{display:flex;justify-content:space-between;align-items:center;}
+  .cover-meta .label{font-size:21px;color:#6a7179;margin-bottom:6px;}
+  .cover-meta .value{font-family:var(--mono);font-size:23px;}
+  .takeaways{display:flex;flex-direction:column;gap:20px;}
+  .takeaway{display:flex;align-items:flex-start;gap:18px;}
+  .takeaway svg{width:30px;height:30px;flex:none;}
+  .takeaway p{font-size:24px;line-height:1.5;}
+  .conclusion-title{font-size:60px;font-weight:700;line-height:1.2;margin-top:18px;}
+  .conclusion-foot{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:19px;color:var(--amber-deep);margin-top:auto;}
+  .controls{position:fixed;left:0;right:0;bottom:18px;display:flex;align-items:center;justify-content:center;gap:18px;z-index:10;font-family:var(--sans);}
+  .controls button{width:44px;height:44px;border-radius:50%;border:1px solid #333;background:#15191f;color:#eee;font-size:20px;cursor:pointer;}
+  .controls button:hover{background:#20262e;}
+  .controls span{font-family:var(--mono);color:#aab2bb;font-size:15px;min-width:70px;text-align:center;}
+  svg.icon{display:block;}
+</style>
+</head>
+<body>
+<div class="viewport">
+  <div class="stage" id="stage">
+
+    <section class="slide dark active" id="cover">
+      <div class="cover-top">
+        <p class="eyebrow">Báo cáo bài tập lớn: Chuyên đề kỹ thuật phần mềm</p>
+        <h1 style="font-size:64px;line-height:1.25;">Nghiên cứu ứng dụng AI Agent </h1>
+        <h1 style="font-size:64px;line-height:1.25;">trong Quản lý và Xử lý sự cố phần mềm</h1>
+      </div>
+      <div class="cover-bottom">
+        <hr>
+        <div class="cover-meta">
+          <div><div class="label">SVTH</div><div class="value">Trần Ngọc Lương — 2351170604 (65KTPM)</div></div>
+          <div style="text-align:right"><div class="label">GVHD</div><div class="value">TS. Lê Nguyễn Tuấn Thành</div></div>
+        </div>
+        <p style="font-size:21px;color:#6a7179;margin-top:4px;">Hà Nội - 2026</p>
+      </div>
+    </section>
+
+    <section class="slide dark footer-pad" id="problem">
+      <div class="header">
+        <p class="eyebrow">01 — Bối cảnh &amp; vấn đề</p>
+        <h2>Troubleshooting Guide (TSG): tải trọng khổng lồ, chất lượng bấp bênh</h2>
+      </div>
+      <div class="stat-grid">
+        <div class="card"><div class="stat-number">50.000+</div><div class="stat-label">TSG đang được sử dụng tại Microsoft</div></div>
+        <div class="card"><div class="stat-number">60.000+</div><div class="stat-label">kỹ sư on-call phải tra cứu TSG</div></div>
+        <div class="card"><div class="stat-number">815 từ</div><div class="stat-label">độ dài trung vị một TSG (tối đa ~5.500 từ)</div></div>
+        <div class="card"><div class="stat-number">~20 năm</div><div class="stat-label">học vấn cần có để đọc hiểu TSG (Flesch-Kincaid)</div></div>
+      </div>
+      <p style="font-size:27px;line-height:1.6;color:var(--text-light-soft);margin-top:44px;">TSG dài, thiếu nhất quán và nhanh lỗi thời khiến kỹ sư mất nhiều thời gian tra cứu, gây quá tải cảnh báo (Alert Fatigue); trong khi tự động hóa theo luật cứng (rule-based) lại không đủ linh hoạt để theo kịp thay đổi liên tục của hệ thống. Hệ quả: thời gian khắc phục sự cố (MTTM) bị kéo dài.</p>
+      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>02 / 10</span></div>
+    </section>
+
+    <section class="slide dark footer-pad" id="naive">
+      <div class="header">
+        <p class="eyebrow">01 — Bối cảnh &amp; vấn đề</p>
+        <h2>Vì sao để LLM tự đọc và thực thi TSG trực tiếp lại thất bại?</h2>
+      </div>
+      <div class="reason-grid">
+        <div class="reason-card card">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.7 3.86a2 2 0 0 0-3.4 0Z"/></svg>
+          <h3>Chất lượng TSG không đồng đều</h3>
+          <p>Ngôn ngữ mơ hồ, thiếu bước, input/output không nhất quán, thông tin lỗi thời — ngay cả kỹ sư giỏi cũng khó làm theo.</p>
+        </div>
+        <div class="reason-card card">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          <h3>LLM dễ "ảo giác" (hallucination)</h3>
+          <p>Đầu ra của LLM không ổn định, khó được tin tưởng để tự động hoàn toàn một hành động khắc phục trên hệ thống thật.</p>
+        </div>
+        <div class="reason-card card">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 5-8"/></svg>
+          <h3>Chi phí tăng theo số sự cố</h3>
+          <p>Nếu LLM phải đọc lại toàn bộ TSG mỗi khi có sự cố, chi phí gọi mô hình tăng tuyến tính theo tần suất sự cố.</p>
+        </div>
+      </div>
+      <div style="margin-top:36px;">
+        <div class="callout">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg>
+          <p>Hướng giải quyết của LLexus: tách <b>lập kế hoạch</b> (một lần, có người duyệt) ra khỏi <b>thực thi</b> (nhiều lần, không cần LLM).</p>
+        </div>
+      </div>
+      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>03 / 10</span></div>
+    </section>
+
+    <section class="slide light footer-pad" id="solution">
+      <div class="header">
+        <p class="eyebrow">02 — Giải pháp</p>
+        <h2>Kiến trúc LLexus: tách Planner (ngoại tuyến) và Executor (trực tuyến)</h2>
+      </div>
+      <div class="flow-row">
+        <div class="flow-box">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15Z"/><path d="M6.5 17H20v3H6.5a2.5 2.5 0 0 1 0-5"/></svg>
+          <h3>TSG / Runbook</h3>
+          <p>Tài liệu hướng dẫn xử lý sự cố gốc, do kỹ sư biên soạn.</p>
+        </div>
+        <svg class="flow-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div class="flow-box">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09A1.65 1.65 0 0 0 15 4.6a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <h3>Planner (LLM)</h3>
+          <p>Sinh &amp; xác thực Plan qua nhiều vòng, có Human-in-the-loop.</p>
+        </div>
+        <svg class="flow-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div class="flow-box">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 5-8"/></svg>
+          <h3>Plan (Flowchart)</h3>
+          <p>Lưu đồ gồm các bước Action / Condition / Event.</p>
+        </div>
+        <svg class="flow-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div class="flow-box">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4V8Z"/></svg>
+          <h3>Executor</h3>
+          <p>Thực thi Plan tự động khi Incident xảy ra.</p>
+        </div>
+      </div>
+      <div class="pill-row">
+        <p class="pill">OFFLINE — sinh Plan một lần khi tạo/sửa TSG</p>
+        <p class="pill">ONLINE — Executor chạy Plan mỗi khi có Incident</p>
+      </div>
+      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>04 / 10</span></div>
+    </section>
+
+    <section class="slide dark footer-pad" id="planner">
+      <div class="header">
+        <p class="eyebrow">02 — Giải pháp</p>
+        <h2>Planner: sinh Plan qua 4 bước, luôn có Human-in-the-loop</h2>
+      </div>
+      <div class="step-grid">
+        <div class="card step-card"><div class="step-num">01</div><h3>Tool Selection</h3><p>Chọn bộ công cụ phù hợp (script hoặc semantic) từ danh sách sẵn có cho từng bước của TSG.</p></div>
+        <div class="card step-card"><div class="step-num">02</div><h3>Plan Schema Extractor</h3><p>Dựng khung Plan dạng lưu đồ: xác định các bước, loại bước và luồng thực thi.</p></div>
+        <div class="card step-card"><div class="step-num">03</div><h3>Step Details Extractor</h3><p>Trích xuất chi tiết: tool, input, output cho từng bước trong Plan.</p></div>
+        <div class="card step-card"><div class="step-num">04</div><h3>Validation</h3><p>Tự kiểm tra tính đầy đủ &amp; khả thi sau mỗi bước; phản hồi lỗi để tạo lại nếu cần.</p></div>
+      </div>
+      <p class="note">Sau mỗi vòng, kỹ sư (Human-in-the-loop) xem xét Plan sinh ra và có thể chỉnh sửa TSG để cải thiện — lặp lại đến khi đạt yêu cầu.</p>
+      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>05 / 10</span></div>
+    </section>
+
+    <section class="slide light footer-pad" id="plan-structure">
+      <div class="header">
+        <p class="eyebrow">02 — Giải pháp</p>
+        <h2 style="font-size:48px;">Một Plan gồm 3 loại bước: Action · Condition · Event</h2>
+      </div>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 1664 410" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;" aria-label="Sơ đồ ví dụ một Plan">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0L10 5L0 10z" fill="#8a8372"/>
+            </marker>
+          </defs>
+          <g stroke="#8a8372" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
+            <line x1="832" y1="60" x2="832" y2="84"/>
+            <line x1="832" y1="154" x2="832" y2="188"/>
+            <line x1="957" y1="248" x2="1184" y2="249"/>
+            <line x1="707" y1="248" x2="420" y2="249"/>
+            <polyline points="1424,284 1424,350 832,350"/>
+            <polyline points="210,284 210,350 832,350"/>
+          </g>
+        </svg>
+        <div class="node ellipse" style="left:732px;top:0;width:200px;height:60px;">START</div>
+        <div class="node action" style="left:582px;top:84px;width:500px;height:70px;">App Metrics: đo latency</div>
+        <div class="node cond" style="left:707px;top:188px;width:250px;height:120px;">Latency &gt; 60%?</div>
+        <div class="node action" style="left:1184px;top:214px;width:480px;height:70px;">Admin Tool: Scale up</div>
+        <div class="node event" style="left:0;top:214px;width:420px;height:70px;">Event: chờ 1 giờ</div>
+        <div class="node ellipse" style="left:732px;top:350px;width:200px;height:60px;">END</div>
+        <div class="branch-label" style="left:1040px;top:272px;color:#166b47;">Đúng</div>
+        <div class="branch-label" style="left:500px;top:272px;color:#b45309;">Sai</div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--blue-fill);border:1px solid var(--blue-border);"></div><p>Action — thực thi tool</p></div>
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--amber-fill);border:1px solid var(--amber-fill-border);"></div><p>Condition — rẽ nhánh</p></div>
+        <div class="legend-item"><div class="legend-swatch" style="background:var(--green-fill);border:1px solid var(--green-border);"></div><p>Event — chờ hành động/thời gian</p></div>
+      </div>
+      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>06 / 10</span></div>
+    </section>
+
+    <section class="slide dark footer-pad" id="executor">
+      <div class="header">
+        <p class="eyebrow">02 — Giải pháp</p>
+        <h2>Executor: thực thi xác định (deterministic), có trạng thái</h2>
+      </div>
+      <div class="two-col">
+        <div class="col">
+          <div class="card"><h3 style="font-size:24px;font-weight:600;margin-bottom:10px;">Chạy theo Plan đã xác thực</h3><p style="font-size:21px;line-height:1.45;color:var(--text-light-soft);">Thực thi tuần tự theo Plan, hạn chế quyết định phát sinh ngoài kế hoạch.</p></div>
+          <div class="card"><h3 style="font-size:24px;font-weight:600;margin-bottom:10px;">Có trạng thái (stateful)</h3><p style="font-size:21px;line-height:1.45;color:var(--text-light-soft);">Dùng Azure Durable Functions: có thể tạm dừng/tiếp tục khi chờ hành động thủ công hoặc Event bên ngoài.</p></div>
+          <div class="card"><h3 style="font-size:24px;font-weight:600;margin-bottom:10px;">LLM chỉ trong phạm vi một bước</h3><p style="font-size:21px;line-height:1.45;color:var(--text-light-soft);">Không xuyên suốt toàn quy trình — giữ tính xác định và giảm chi phí vận hành.</p></div>
+        </div>
+        <div class="col" style="justify-content:center;">
+          <table class="slide-table">
+            <tr><th style="width:36%;">Tiêu chí</th><th style="width:32%;">Script tools</th><th style="width:32%;">Semantic tools</th></tr>
+            <tr><td>Mục đích</td><td>Thực thi lệnh/quy trình đã biết rõ</td><td>Diễn giải log/kết quả mơ hồ</td></tr>
+            <tr><td>Cách hoạt động</td><td>Chạy trực tiếp, không cần LLM</td><td>Gọi LLM riêng cho từng bước</td></tr>
+            <tr><td>Ví dụ</td><td>Resource metrics, Admin tool</td><td>Identify impacted server</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>07 / 10</span></div>
+    </section>
+
+    <section class="slide dark footer-pad" id="case-studies">
+      <div class="header">
+        <p class="eyebrow">03 — Đánh giá thực nghiệm</p>
+        <h2 style="font-size:48px;">3 Case Study trên Azure Service Fabric &amp; dịch vụ nội bộ Microsoft</h2>
+      </div>
+      <div class="cs-grid">
+        <div class="card cs-card"><p class="tag">6.1 — Fabric Upgrade Fails</p><p>TSG công khai, viết rõ ràng → Plan 5 bước sinh đúng trong một lần duy nhất, không cần chỉnh sửa.</p></div>
+        <div class="card cs-card"><p class="tag">6.2 — Backup Policy Stops</p><p>TSG có Condition &amp; Event step → cần 1 vòng Human-in-the-loop; Plan hoàn thiện tăng từ 12 lên 21 bước.</p></div>
+        <div class="card cs-card"><p class="tag">6.3 — Network Link Issue</p><p>TSG nội bộ chất lượng thấp → minh họa vai trò Semantic tool khi phân tích log/metrics mơ hồ.</p></div>
+      </div>
+      <div style="margin-top:36px;">
+        <div class="callout">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 8.5l10 6.5 10-6.5L12 2Z"/><path d="M2 15l10 6.5L22 15"/></svg>
+          <p><b>Bài học chính:</b> chất lượng TSG quyết định chất lượng Plan — LLexus biến việc cải thiện TSG thành một vòng lặp liên tục giữa người và AI.</p>
+        </div>
+      </div>
+      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>08 / 10</span></div>
+    </section>
+
+    <section class="slide light footer-pad" id="cost">
+      <div class="header">
+        <p class="eyebrow">03 — Đánh giá thực nghiệm</p>
+        <h2 style="font-size:44px;">Chi phí: LLexus hòa vốn rất nhanh và tiết kiệm hơn khi số sự cố tăng</h2>
+      </div>
+      <p style="font-size:22px;line-height:1.5;color:var(--text-dark-soft);margin-bottom:30px;">LLexus trả chi phí sinh Plan một lần (~$1,15 trung bình), trong khi cách tiếp cận Online-only phải xử lý lại TSG ở mỗi sự cố (~$1,15/sự cố); cả hai cùng tốn thêm ~$0,5/sự cố để phân tích log/metrics.</p>
+      <div class="two-col">
+        <div class="col">
+          <h3 style="font-size:25px;font-weight:600;">Chi phí sinh Plan (case Fabric Upgrade)</h3>
+          <table class="slide-table">
+            <tr><th style="width:46%;">Thành phần</th><th style="width:27%;">Số lần gọi</th><th style="width:27%;">Chi phí</th></tr>
+            <tr><td>Tool Selector</td><td>1</td><td>$0,02</td></tr>
+            <tr><td>Plan Schema</td><td>2</td><td>$0,07</td></tr>
+            <tr><td>Step Details</td><td>5</td><td>$0,25</td></tr>
+            <tr><td>Validator</td><td>8</td><td>$0,26</td></tr>
+            <tr style="background:var(--amber) !important;font-weight:600;"><td>Tổng</td><td></td><td>$0,60</td></tr>
+          </table>
+        </div>
+        <div class="col">
+          <h3 style="font-size:25px;font-weight:600;">Ước tính chi phí tích lũy theo số sự cố</h3>
+          <table class="slide-table">
+            <tr><th style="width:34%;">Số sự cố</th><th style="width:33%;">LLexus</th><th style="width:33%;">Online-only</th></tr>
+            <tr><td>1</td><td>$1,65</td><td>$1,65</td></tr>
+            <tr><td>5</td><td>$3,65</td><td>$8,25</td></tr>
+            <tr><td>15</td><td>$8,65</td><td>$24,75</td></tr>
+          </table>
+          <p style="font-size:18px;line-height:1.4;color:var(--text-dark-soft2);">Ước tính minh họa dựa trên giả định chi phí của bài báo (Hình 10).</p>
+        </div>
+      </div>
+      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>09 / 10</span></div>
+    </section>
+
+    <section class="slide accent" id="conclusion">
+      <p class="eyebrow">04 — Kết luận</p>
+      <h1 class="conclusion-title">AI Agent có thể biến TSG thành hành động — nhưng con người vẫn giữ quyền quyết định cuối cùng.</h1>
+      <div class="takeaways" style="margin-top:48px;">
+        <div class="takeaway"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><p>LLexus giảm MTTM &amp; chi phí vận hành bằng cách tách lập kế hoạch (có người duyệt) khỏi thực thi (tự động, xác định).</p></div>
+        <div class="takeaway"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><p>Chất lượng TSG quyết định chất lượng Plan — AI Agent đồng thời là công cụ cải thiện tài liệu vận hành.</p></div>
+        <div class="takeaway"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><p>Hướng phát triển: dùng Small Language Models (SLM) để giảm chi phí hơn nữa;</p></div>
+      </div>
+      <div class="conclusion-foot">
+        <span>Las-Casas, Kumbhare, Fonseca, Agarwal — LLexus: an AI agent system for incident management, Microsoft (2024)</span>
+        <span>10 / 10</span>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div class="controls">
+  <button id="prevBtn" aria-label="Slide trước">‹</button>
+  <span id="counter">1 / 10</span>
+  <button id="nextBtn" aria-label="Slide sau">›</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  let idx = 0;
+  function render(){
+    slides.forEach((s,i)=> s.classList.toggle('active', i===idx));
+    counter.textContent = (idx+1) + ' / ' + slides.length;
+  }
+  function next(){ if(idx < slides.length-1){ idx++; render(); } }
+  function prev(){ if(idx > 0){ idx--; render(); } }
+  document.getElementById('nextBtn').addEventListener('click', next);
+  document.getElementById('prevBtn').addEventListener('click', prev);
+  window.addEventListener('keydown', e=>{
+    if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){ e.preventDefault(); next(); }
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); prev(); }
+  });
+  function fitStage(){
+    const stage = document.getElementById('stage');
+    const scale = Math.min(window.innerWidth/1920, window.innerHeight/1080) * 0.96;
+    stage.style.transform = 'translate(-50%,-50%) scale(' + scale + ')';
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+  render();
+</script>
+</body>
+</html>

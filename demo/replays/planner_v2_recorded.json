@@ -1,0 +1,511 @@
+{
+  "recorded_at": "2026-11-14T12:05:52",
+  "model": "qwen2.5:7b-instruct",
+  "tsg_name": "db_pool_v2.md",
+  "tsg": "# TSG: Xử lý nghẽn Database Connection Pool\n\nÁp dụng khi: dịch vụ phản hồi chậm hoặc báo lỗi timeout và pool kết nối tới cơ sở dữ liệu (DB) gần đầy.\n\n1. Xác định dịch vụ và DB bị ảnh hưởng từ mô tả sự cố.\n2. Lấy số kết nối đang dùng và kích thước tối đa của pool. Nếu mức dùng pool không vượt 90% thì đây không phải nghẽn pool: leo thang sự cố cho đội DBA kèm ghi chú rồi kết thúc.\n3. Nếu mức dùng pool vượt 90%, liệt kê các phiên \"idle in transaction\" đã treo quá 5 phút.\n4. Nếu có phiên treo, đóng các phiên đó. Nếu không có phiên treo, tăng kích thước pool lên 150 (mức tối đa đã được duyệt).\n5. Chờ 5 phút, rồi lấy lại mức dùng pool.\n6. Nếu mức dùng pool dưới 70%, đóng sự cố kèm ghi chú những gì đã làm. Ngược lại, leo thang sự cố cho đội DBA kèm ghi chú những gì đã làm.\n",
+  "duration_s": 143,
+  "llm_calls": 50,
+  "log": [
+    {
+      "t": 0.0,
+      "text": "Planner — mô hình: qwen2.5:7b-instruct (Ollama, chạy cục bộ)\nTSG: db_pool_v2.md\n"
+    },
+    {
+      "t": 0.0,
+      "text": "[1/3] Chọn công cụ"
+    },
+    {
+      "t": 1.8,
+      "text": "    đã chọn: identify_service, get_pool_metrics, list_idle_sessions, terminate_sessions, increase_pool_size, close_incident, escalate_incident"
+    },
+    {
+      "t": 1.8,
+      "text": "[2/3] Dựng khung Plan (lần thử 1/3)"
+    },
+    {
+      "t": 17.1,
+      "text": "    khung Plan lần 1: 12 bước, 1 lỗi"
+    },
+    {
+      "t": 18.0,
+      "text": "    nối lại bước mồ côi: s8.on_true -> s12"
+    },
+    {
+      "t": 18.9,
+      "text": "    nối lại bước mồ côi: s3.on_true -> s9"
+    },
+    {
+      "t": 20.0,
+      "text": "    nối lại bước mồ côi: s3.on_true -> s4"
+    },
+    {
+      "t": 21.0,
+      "text": "    nối lại bước mồ côi: s3.on_true -> s9"
+    },
+    {
+      "t": 21.0,
+      "text": "    sau khi tự nối lại: 2 lỗi"
+    },
+    {
+      "t": 36.4,
+      "text": "    khung Plan lần 2: 12 bước, 2 lỗi"
+    },
+    {
+      "t": 37.6,
+      "text": "    nối lại bước mồ côi: s3.on_true -> s4"
+    },
+    {
+      "t": 38.6,
+      "text": "    nối lại bước mồ côi: s3.on_true -> s9"
+    },
+    {
+      "t": 39.6,
+      "text": "    nối lại bước mồ côi: s3.on_true -> s4"
+    },
+    {
+      "t": 40.7,
+      "text": "    nối lại bước mồ côi: s3.on_true -> s9"
+    },
+    {
+      "t": 40.7,
+      "text": "    sau khi tự nối lại: 2 lỗi"
+    },
+    {
+      "t": 56.0,
+      "text": "    khung Plan lần 3: 12 bước, 2 lỗi"
+    },
+    {
+      "t": 57.1,
+      "text": "    nối lại bước mồ côi: s3.on_true -> s4"
+    },
+    {
+      "t": 58.2,
+      "text": "    nối lại bước mồ côi: s3.on_true -> s9"
+    },
+    {
+      "t": 59.2,
+      "text": "    nối lại bước mồ côi: s3.on_true -> s4"
+    },
+    {
+      "t": 60.2,
+      "text": "    nối lại bước mồ côi: s3.on_true -> s9"
+    },
+    {
+      "t": 60.2,
+      "text": "    sau khi tự nối lại: 2 lỗi"
+    },
+    {
+      "t": 60.2,
+      "text": "    không dựng được khung Plan hợp lệ, thử lại"
+    },
+    {
+      "t": 60.2,
+      "text": "[2/3] Dựng khung Plan (lần thử 2/3) — dựng lại vì lần trước chưa hợp lệ"
+    },
+    {
+      "t": 75.3,
+      "text": "    khung Plan lần 1: 12 bước, 1 lỗi"
+    },
+    {
+      "t": 76.3,
+      "text": "    nối lại bước mồ côi: s9.on_true -> s11"
+    },
+    {
+      "t": 77.2,
+      "text": "    nối lại bước mồ côi: s9.on_true -> s10"
+    },
+    {
+      "t": 78.1,
+      "text": "    nối lại bước mồ côi: s9.on_true -> s11"
+    },
+    {
+      "t": 79.0,
+      "text": "    nối lại bước mồ côi: s9.on_true -> s10"
+    },
+    {
+      "t": 79.0,
+      "text": "    sau khi tự nối lại: 1 lỗi"
+    },
+    {
+      "t": 93.3,
+      "text": "    khung Plan lần 2: 11 bước, 0 lỗi"
+    },
+    {
+      "t": 93.3,
+      "text": "[3/3] Điền chi tiết từng bước (công cụ, tham số, điều kiện)"
+    },
+    {
+      "t": 93.3,
+      "text": "    chi tiết bước, vòng 1: xử lý 11 bước"
+    },
+    {
+      "t": 134.9,
+      "text": "    Plan Compiler: 0 lỗi"
+    },
+    {
+      "t": 142.8,
+      "text": "    Tự kiểm tra bằng LLM (self-reflection): 0 vấn đề"
+    },
+    {
+      "t": 142.8,
+      "text": "\nSố lần gọi LLM của Planner: 50\n"
+    }
+  ],
+  "plan": {
+    "start": "s1",
+    "steps": [
+      {
+        "id": "s1",
+        "type": "action",
+        "description": "Xác định dịch vụ và DB bị ảnh hưởng",
+        "next": "s2",
+        "on_true": null,
+        "on_false": null,
+        "seconds": null,
+        "tool": "identify_service",
+        "inputs": {
+          "incident_text": {
+            "from": "incident",
+            "key": "description"
+          }
+        },
+        "missing_tool_description": null
+      },
+      {
+        "id": "s2",
+        "type": "action",
+        "description": "Lấy số kết nối đang dùng và kích thước tối đa của pool",
+        "next": "s3",
+        "on_true": null,
+        "on_false": null,
+        "seconds": null,
+        "tool": "get_pool_metrics",
+        "inputs": {
+          "db_id": {
+            "from": "step",
+            "step": "s1",
+            "output": "db_id"
+          }
+        },
+        "missing_tool_description": null
+      },
+      {
+        "id": "s3",
+        "type": "condition",
+        "description": "Mức dùng pool vượt 90%?",
+        "next": null,
+        "on_true": "s4",
+        "on_false": "s6",
+        "seconds": null,
+        "left": {
+          "from": "step",
+          "step": "s2",
+          "output": "usage_pct"
+        },
+        "op": ">",
+        "right": {
+          "from": "const",
+          "value": 90
+        }
+      },
+      {
+        "id": "s4",
+        "type": "action",
+        "description": "Liệt kê các phiên idle in transaction đã treo quá 5 phút",
+        "next": "s5",
+        "on_true": null,
+        "on_false": null,
+        "seconds": null,
+        "tool": "list_idle_sessions",
+        "inputs": {
+          "db_id": {
+            "from": "step",
+            "step": "s1",
+            "output": "db_id"
+          },
+          "min_idle_seconds": {
+            "from": "const",
+            "value": 300
+          }
+        },
+        "missing_tool_description": null
+      },
+      {
+        "id": "s5",
+        "type": "action",
+        "description": "Đóng các phiên treo",
+        "next": "s6",
+        "on_true": null,
+        "on_false": null,
+        "seconds": null,
+        "tool": "terminate_sessions",
+        "inputs": {
+          "db_id": {
+            "from": "step",
+            "step": "s1",
+            "output": "db_id"
+          },
+          "session_ids": {
+            "from": "step",
+            "step": "s4",
+            "output": "idle_session_ids"
+          }
+        },
+        "missing_tool_description": null
+      },
+      {
+        "id": "s6",
+        "type": "action",
+        "description": "Tăng kích thước pool lên 150",
+        "next": "s7",
+        "on_true": null,
+        "on_false": null,
+        "seconds": null,
+        "tool": "increase_pool_size",
+        "inputs": {
+          "db_id": {
+            "from": "step",
+            "step": "s1",
+            "output": "db_id"
+          },
+          "new_size": {
+            "from": "const",
+            "value": 150
+          }
+        },
+        "missing_tool_description": null
+      },
+      {
+        "id": "s7",
+        "type": "event",
+        "description": "Chờ 5 phút",
+        "next": "s8",
+        "on_true": null,
+        "on_false": null,
+        "seconds": 300
+      },
+      {
+        "id": "s8",
+        "type": "action",
+        "description": "Lấy mức dùng pool",
+        "next": "s9",
+        "on_true": null,
+        "on_false": null,
+        "seconds": null,
+        "tool": "get_pool_metrics",
+        "inputs": {
+          "db_id": {
+            "from": "step",
+            "step": "s1",
+            "output": "db_id"
+          }
+        },
+        "missing_tool_description": null
+      },
+      {
+        "id": "s9",
+        "type": "condition",
+        "description": "Mức dùng pool dưới 70%?",
+        "next": null,
+        "on_true": "s10",
+        "on_false": "s11",
+        "seconds": null,
+        "left": {
+          "from": "step",
+          "step": "s8",
+          "output": "usage_pct"
+        },
+        "op": "<",
+        "right": {
+          "from": "const",
+          "value": 70
+        }
+      },
+      {
+        "id": "s10",
+        "type": "action",
+        "description": "Đóng sự cố",
+        "next": null,
+        "on_true": null,
+        "on_false": null,
+        "seconds": null,
+        "tool": "close_incident",
+        "inputs": {
+          "incident_id": {
+            "from": "incident",
+            "key": "id"
+          },
+          "note": {
+            "from": "const",
+            "value": "Đã tăng kích thước pool lên 150 và chờ 5 phút. Mức sử dụng pool giảm xuống dưới 70%."
+          }
+        },
+        "missing_tool_description": null
+      },
+      {
+        "id": "s11",
+        "type": "action",
+        "description": "Leo thang sự cố cho đội DBA",
+        "next": null,
+        "on_true": null,
+        "on_false": null,
+        "seconds": null,
+        "tool": "escalate_incident",
+        "inputs": {
+          "incident_id": {
+            "from": "incident",
+            "key": "id"
+          },
+          "team": {
+            "from": "const",
+            "value": "DBA"
+          },
+          "note": {
+            "from": "const",
+            "value": "Đã tăng kích thước pool lên 150 và chờ 5 phút. Mức sử dụng pool vẫn trên 70%, nên leo thang sự cố cho đội DBA."
+          }
+        },
+        "missing_tool_description": null
+      }
+    ],
+    "title": "Plan sinh từ db_pool_v2.md",
+    "approved": false
+  },
+  "dryrun": [
+    {
+      "scenario": "idle",
+      "path": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "s9",
+        "s10"
+      ],
+      "tools": [
+        "identify_service",
+        "get_pool_metrics",
+        "list_idle_sessions",
+        "terminate_sessions",
+        "increase_pool_size",
+        "get_pool_metrics",
+        "close_incident"
+      ],
+      "status": "completed",
+      "expect_tools": [
+        "identify_service",
+        "get_pool_metrics",
+        "list_idle_sessions",
+        "terminate_sessions",
+        "get_pool_metrics",
+        "close_incident"
+      ],
+      "match": false
+    },
+    {
+      "scenario": "no_idle",
+      "path": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "s9",
+        "s10"
+      ],
+      "tools": [
+        "identify_service",
+        "get_pool_metrics",
+        "list_idle_sessions",
+        "terminate_sessions",
+        "increase_pool_size",
+        "get_pool_metrics",
+        "close_incident"
+      ],
+      "status": "completed",
+      "expect_tools": [
+        "identify_service",
+        "get_pool_metrics",
+        "list_idle_sessions",
+        "increase_pool_size",
+        "get_pool_metrics",
+        "close_incident"
+      ],
+      "match": false
+    },
+    {
+      "scenario": "unresolved",
+      "path": [
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "s7",
+        "s8",
+        "s9",
+        "s10"
+      ],
+      "tools": [
+        "identify_service",
+        "get_pool_metrics",
+        "list_idle_sessions",
+        "terminate_sessions",
+        "increase_pool_size",
+        "get_pool_metrics",
+        "close_incident"
+      ],
+      "status": "completed",
+      "expect_tools": [
+        "identify_service",
+        "get_pool_metrics",
+        "list_idle_sessions",
+        "terminate_sessions",
+        "get_pool_metrics",
+        "escalate_incident"
+      ],
+      "match": false
+    },
+    {
+      "scenario": "healthy",
+      "path": [
+        "s1",
+        "s2",
+        "s3",
+        "s6",
+        "s7",
+        "s8",
+        "s9",
+        "s10"
+      ],
+      "tools": [
+        "identify_service",
+        "get_pool_metrics",
+        "increase_pool_size",
+        "get_pool_metrics",
+        "close_incident"
+      ],
+      "status": "completed",
+      "expect_tools": [
+        "identify_service",
+        "get_pool_metrics",
+        "escalate_incident"
+      ],
+      "match": false
+    }
+  ],
+  "presenter_notes": [
+    "Bước s3 (\"Mức dùng pool vượt 90%?\"): nhánh \"sai\" đang dẫn sang s6 (tăng pool). Theo TSG, khi không vượt 90% thì phải leo thang cho DBA: đổi \"sai →\" sang s11.",
+    "Thiếu bước kiểm tra \"có phiên treo?\": bấm \"+ Thêm bước điều kiện\" (sẽ tạo s12). Nối trước: đổi \"tiếp →\" của s4 sang s12. Sau đó đặt mô tả \"Có phiên treo?\", giá trị đo s4.idle_count, toán tử >, ngưỡng 0, đúng → s5, sai → s6.",
+    "Bước s5 (đóng phiên): đổi \"tiếp →\" từ s6 sang s7. Đã đóng phiên thì không cần tăng pool nữa.",
+    "Tùy chọn: sửa ghi chú ở s10 và s11 (đang ghi \"đã tăng kích thước pool lên 150\" dù có đường đi không tăng pool)."
+  ]
+}
