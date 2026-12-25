@@ -305,5 +305,6 @@ if DIST.exists():
 
     @app.get("/{full_path:path}")
     def spa(full_path: str):
-        f = DIST / full_path
-        return FileResponse(f if f.is_file() else DIST / "index.html")
+        f = (DIST / full_path).resolve()
+        inside = f.is_relative_to(DIST.resolve())  # chặn đường dẫn dạng ../ đọc file ngoài thư mục giao diện
+        return FileResponse(f if inside and f.is_file() else DIST / "index.html")

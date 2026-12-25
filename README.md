@@ -1,14 +1,33 @@
+**DANH MỤC TỪ VIẾT TẮT**
+
+| Từ viết tắt | Ý nghĩa |
+|---|---|
+| AI | Artificial Intelligence: trí tuệ nhân tạo |
+| API | Application Programming Interface: giao diện lập trình ứng dụng |
+| BPMN | Business Process Model and Notation: ký hiệu mô hình hóa quy trình |
+| DB | Database: cơ sở dữ liệu |
+| DBA | Database Administrator: quản trị viên cơ sở dữ liệu |
+| DRI | Designated Response Individual: người phụ trách ứng cứu |
+| JSON | JavaScript Object Notation: định dạng trao đổi dữ liệu |
+| LLM | Large Language Model: mô hình ngôn ngữ lớn |
+| MOP | Method of Procedure: quy trình thao tác |
+| MTTM | Mean Time To Mitigate: thời gian khắc phục sự cố |
+| RCA | Root Cause Analysis: phân tích nguyên nhân gốc |
+| SLM | Small Language Model: mô hình ngôn ngữ nhỏ |
+| SRE | Site Reliability Engineer(ing): kỹ sư (kỹ nghệ) độ tin cậy hệ thống |
+| TSG | Troubleshooting Guide: tài liệu hướng dẫn xử lý sự cố |
+
 # I. TỔNG QUAN ĐỀ TÀI
 
 ## 1.1. Lý do chọn đề tài
 
-Hệ thống phần mềm hiện đại (Microservices, Cloud) ngày càng phức tạp, khiến chi phí thời gian chết (downtime) khi xảy ra sự cố trở nên rất đắt đỏ.
+Hệ thống phần mềm hiện đại (Microservices, Cloud) ngày càng phức tạp, khiến chi phí thời gian chết (downtime) khi xảy ra sự cố trở nên rất lớn.
 
-Việc xử lý sự cố thủ công hiện nay dựa nhiều vào Tài liệu hướng dẫn xử lý sự cố (Troubleshooting Guide - TSG/Runbook), nhưng theo nghiên cứu *"LLexus: an AI agent system for incident management"* (Las-Casas et al., Microsoft, 2024), chỉ riêng Microsoft đã có hơn 50.000 TSG cho 60.000+ kỹ sư, nhiều TSG dài dòng (khảo sát 54 TSG của một nhóm tại Microsoft cho thấy trung vị 815 từ, dài nhất trên 5.500 từ), khó đọc (có TSG đòi hỏi trình độ tương đương ~20 năm học vấn theo thang Flesch-Kincaid) và được cập nhật liên tục (trung vị 8 lần commit, khoảng 19 ngày/lần). Điều này gây quá tải cảnh báo (Alert Fatigue), còn các hệ thống rule-based truyền thống lại quá cứng nhắc. Hệ quả là thời gian khắc phục sự cố (MTTM - Mean Time To Mitigate) bị kéo dài.
+Việc xử lý sự cố thủ công hiện nay dựa nhiều vào Tài liệu hướng dẫn xử lý sự cố (Troubleshooting Guide - TSG/Runbook). Theo bài báo *"LLexus: an AI agent system for incident management"* [1] (Las-Casas et al., Microsoft, 2024), chỉ riêng Microsoft đã có hơn 50.000 TSG cho hơn 60.000 kỹ sư (số liệu của Shetty et al., được [1] dẫn lại). Nhiều TSG dài dòng (khảo sát 54 TSG của một nhóm tại Microsoft cho thấy trung vị 815 từ, dài nhất trên 5.500 từ), khó đọc (có TSG đòi hỏi trình độ tương đương ~20 năm học vấn theo thang Flesch-Kincaid) và được cập nhật liên tục (trung vị 8 lần commit, khoảng 19 ngày/lần). Kỹ sư trực phải đọc những tài liệu như vậy giữa lúc dịch vụ đang gián đoạn, khiến thời gian khắc phục sự cố (Mean Time To Mitigate - MTTM) bị kéo dài.
 
-Khác với Chatbot chỉ phản hồi văn bản thông thường, AI Agent có thể suy luận, lập kế hoạch (Planning) và chủ động gọi công cụ (Tool Calling) để truy vấn log, trích xuất metrics và phân tích nguyên nhân gốc (RCA). Đây chính là hướng tiếp cận mà LLexus đã chứng minh tính khả thi: chuyển TSG thành kế hoạch thực thi (plan) dạng lưu đồ thông qua một Planner có con người hiệu đính, rồi để Executor tự động chạy kế hoạch đó khi sự cố xảy ra, nhằm rút ngắn MTTM và hạn chế rủi ro ảo giác (hallucination). Lưu ý: bài báo mới đánh giá sơ bộ qua ba case study, chưa chứng minh định lượng mức giảm MTTM.
+Khác với Chatbot chỉ phản hồi văn bản thông thường, AI Agent có thể suy luận, lập kế hoạch (Planning) và chủ động gọi công cụ (Tool Calling) để truy vấn log, trích xuất metrics và thực hiện hành động xử lý. LLexus áp dụng hướng này cho khâu khắc phục tạm (mitigation): chuyển TSG thành kế hoạch thực thi (plan) dạng lưu đồ thông qua một Planner có con người hiệu đính, rồi để Executor tự động chạy kế hoạch đó khi sự cố xảy ra, nhằm rút ngắn MTTM và hạn chế rủi ro ảo giác (hallucination). Bài báo cho thấy tính khả thi và hiệu quả sơ bộ qua ba case study, chưa chứng minh định lượng mức giảm MTTM; việc tìm nguyên nhân gốc (RCA) được bài báo coi là quá trình riêng.
 
-Việc nghiên cứu đề tài **"Nghiên cứu ứng dụng AI Agent trong quản lý và xử lý sự cố phần mềm"** nhằm tìm ra giải pháp hỗ trợ kỹ sư vận hành chẩn đoán lỗi nhanh hơn, chính xác hơn nhưng vẫn đảm bảo an toàn thông qua cơ chế con người giám sát (Human-in-the-loop).
+Việc nghiên cứu đề tài **"Nghiên cứu ứng dụng AI Agent trong quản lý và xử lý sự cố phần mềm"** nhằm tìm ra giải pháp hỗ trợ kỹ sư vận hành chẩn đoán và khắc phục sự cố nhanh hơn, đồng thời vẫn đảm bảo an toàn thông qua cơ chế con người giám sát (Human-in-the-loop).
 
 ## 1.2. Mục tiêu nghiên cứu
 
@@ -16,7 +35,7 @@ Việc nghiên cứu đề tài **"Nghiên cứu ứng dụng AI Agent trong qu�
 
 **Mục tiêu cụ thể:**
 - Hệ thống hóa lý thuyết về Quản lý sự cố (Incident Management, Observability) và kiến trúc cốt lõi của AI Agent (LLM, Planning, Tool Calling, Memory).
-- Phân tích chu trình xử lý sự cố để xác định các điểm nghẽn AI Agent có thể can thiệp (lọc cảnh báo, đọc log, gợi ý RCA, sinh báo cáo postmortem).
+- Phân tích chu trình xử lý sự cố để xác định các khâu AI Agent có thể hỗ trợ: nhận cảnh báo, thu thập log/metrics, thực hiện khắc phục tạm và ghi nhật ký sự cố.
 - Đề xuất kiến trúc logic tham khảo tích hợp công cụ vận hành và cơ chế kiểm duyệt Human-in-the-loop, lấy cảm hứng từ mô hình Planner/Executor của LLexus.
 - Phân tích kịch bản tình huống thực tế (Use Case) và xây dựng demo mô phỏng để đánh giá tính khả thi, hiệu quả và các rủi ro đi kèm (ảo giác, thực thi sai).
 
@@ -25,7 +44,7 @@ Việc nghiên cứu đề tài **"Nghiên cứu ứng dụng AI Agent trong qu�
 **Đối tượng nghiên cứu:** Chu trình quản lý sự cố phần mềm (Incident Management Lifecycle) và mô hình tác tử trí tuệ nhân tạo (AI Agent).
 
 **Phạm vi nghiên cứu:**
-- *Nội dung:* Tập trung vào chuỗi tác vụ: Nhận cảnh báo → Thu thập log/metrics → Phân tích nguyên nhân gốc → Đề xuất hành động → Hỗ trợ lập báo cáo sự cố.
+- *Nội dung:* Tập trung vào chuỗi tác vụ: Nhận cảnh báo → Thu thập log/metrics → Phân tích và đề xuất/thực hiện hành động khắc phục tạm → Hỗ trợ lập báo cáo sự cố. Phân tích nguyên nhân gốc (RCA) chỉ được nêu như hướng mở rộng (mục 5.4).
 - *Giới hạn:*
   - Đề tài học thuật, tập trung phân tích mô hình và kịch bản logic, kèm một bản demo mô phỏng đơn giản hóa để minh họa; không xây dựng hệ thống production hoàn chỉnh.
   - Không tự huấn luyện (train/fine-tune) mô hình LLM từ đầu mà tập trung vào prompt engineering và tích hợp công cụ.
@@ -33,13 +52,21 @@ Việc nghiên cứu đề tài **"Nghiên cứu ứng dụng AI Agent trong qu�
 
 ## 1.4. Phương pháp nghiên cứu
 
-- **Nghiên cứu tài liệu (Literature Review):** Tổng hợp tài liệu học thuật và bài báo kỹ thuật uy tín, trọng tâm là *"LLexus: an AI agent system for incident management"* (Microsoft, 2024) cùng thực tiễn Google SRE, về Incident Management và LLM Agent.
-- **Phân tích và so sánh:** Đối chiếu phương pháp xử lý thủ công, hệ thống rule-based truyền thống và phương pháp sử dụng AI Agent.
+- **Nghiên cứu tài liệu (Literature Review):** Tổng hợp tài liệu học thuật và bài báo kỹ thuật uy tín, trọng tâm là *"LLexus: an AI agent system for incident management"* (Microsoft, 2024), về Incident Management và LLM Agent.
+- **Phân tích và so sánh:** Đối chiếu các hướng dùng LLM trong xử lý sự cố: để LLM đọc TSG và tự xử lý, agent trực tuyến kiểu ReAct, co-pilot/chat và mô hình Planner/Executor của LLexus (mục 3.1).
 - **Mô hình hóa (Modeling):** Thiết kế sơ đồ kiến trúc phân tầng thể hiện luồng dữ liệu và tương tác giữa Agent với hệ thống giám sát, tham khảo mô hình tách Planner (ngoại tuyến) / Executor (trực tuyến) của LLexus.
-- **Nghiên cứu trường hợp (Case Study):** Phân tích từng bước hoạt động của Agent qua một kịch bản sự cố điển hình (ví dụ: nghẽn Database Connection Pool hoặc sập dịch vụ).
+- **Nghiên cứu trường hợp (Case Study):** Phân tích từng bước hoạt động của Agent qua một kịch bản sự cố điển hình: nghẽn Database Connection Pool.
 - **Xây dựng demo (Prototype):** Cài đặt bản mô phỏng đơn giản hóa của mô hình Planner/Executor, chạy kịch bản trên bằng mô hình ngôn ngữ nhỏ chạy cục bộ (Ollama) và môi trường giả lập, để kiểm chứng tính khả thi và quan sát rủi ro.
 
-## 1.5. Cấu trúc của báo cáo chuyên đề
+## 1.5. Đóng góp của báo cáo
+
+- Trình bày hướng giải quyết của LLexus theo khung Vấn đề → Giải pháp → Triển khai, đối chiếu khâu nào bài báo hỗ trợ, khâu nào chưa (mục 3.4).
+- Xây dựng kịch bản giả định nghẽn Database Connection Pool chạy xuyên suốt kiến trúc (mục 4.3.2).
+- Xây dựng bản demo mô phỏng đơn giản hóa mô hình Planner/Executor bằng mô hình ngôn ngữ cục bộ, kèm giao diện web (mục 4.4).
+- Ghi nhận từ demo: Plan qua được Plan Compiler vẫn có thể sai ngữ nghĩa (mục 4.4, 5.2).
+- Đề xuất các nguyên tắc phân quyền cho Agent (mục 5.3).
+
+## 1.6. Cấu trúc của báo cáo chuyên đề
 
 Báo cáo đi theo khung Vấn đề → Giải pháp → Triển khai:
 
@@ -66,25 +93,29 @@ Báo cáo đi theo khung Vấn đề → Giải pháp → Triển khai:
 
 **Thành phần liên quan đến đề tài**
 
+**Bảng 2.1. Thành phần quản lý sự cố liên quan đến đề tài**
+
 | Thành phần | Nội dung |
 |---|---|
 | Sự cố và mức độ nghiêm trọng | Sự cố do máy tạo thường kèm sẵn thông tin và chỉ số vi phạm ngưỡng; loại sự cố tương quan chặt với TSG cần dùng |
-| Kỹ sư trực | SRE, DRI hoặc on-call engineer — người thực hiện xử lý sự cố |
-| Tài liệu hướng dẫn xử lý sự cố (Troubleshooting Guide - TSG) | Văn bản mô tả các bước điều tra, lệnh cần chạy và điểm rẽ nhánh tùy kết quả bước trước; còn gọi là runbook, playbook, MOP; thường được viết khi một sự cố lặp lại nhiều lần |
+| Kỹ sư trực | Kỹ sư độ tin cậy hệ thống (Site Reliability Engineer - SRE), người phụ trách ứng cứu (Designated Response Individual - DRI) hoặc kỹ sư trực (on-call engineer) — người thực hiện xử lý sự cố |
+| Tài liệu hướng dẫn xử lý sự cố (Troubleshooting Guide - TSG) | Văn bản mô tả các bước điều tra, lệnh cần chạy và điểm rẽ nhánh tùy kết quả bước trước; còn gọi là runbook, playbook, quy trình thao tác (Method of Procedure - MOP); thường được viết khi một sự cố lặp lại nhiều lần |
 | Nhật ký sự cố | Ghi lại hành động đã làm và kết quả, phục vụ phân tích sau sự cố hoặc bàn giao giữa các kỹ sư |
 | MTTM | Thước đo thời gian khắc phục tạm; TSG tồn tại có tương quan mạnh với MTTM |
 
-- TSG là thành phần trung tâm của đề tài nhưng có hạn chế: Microsoft có hơn 50.000 TSG cho hơn 60.000 kỹ sư; khảo sát 54 TSG của một nhóm cho thấy trung vị 815 từ (dài nhất trên 5.500 từ), có TSG đòi hỏi trình độ tương đương ~20 năm học vấn để đọc hiểu, và được cập nhật thường xuyên (trung vị 8 lần commit, khoảng 19 ngày/lần).
+- TSG là thành phần trung tâm của đề tài nhưng thường dài, khó đọc và thay đổi thường xuyên (số liệu ở mục 1.1), khiến việc đọc và làm theo thủ công bị chậm.
 
 ## 2.2. Khả năng quan sát (Observability)
 
 **Là gì?**
-- Observability là khả năng hiểu trạng thái bên trong của hệ thống dựa trên dữ liệu mà nó phát ra. Đây là khái niệm chuẩn ngành, không nằm trong bài báo LLexus.
+- Observability là khả năng hiểu trạng thái bên trong của hệ thống dựa trên dữ liệu mà nó phát ra [6]. Đây là khái niệm chuẩn ngành, không nằm trong bài báo LLexus.
 
 **Hoạt động như thế nào?**
 - Hệ thống liên tục phát ra dữ liệu, được thu thập và lưu trữ. Công cụ giám sát đặt ngưỡng trên các chỉ số để tự động tạo sự cố; khi có sự cố, kỹ sư truy vấn dữ liệu này để chẩn đoán và quyết định bước xử lý tiếp theo.
 
 **Thành phần liên quan đến đề tài**
+
+**Bảng 2.2. Thành phần Observability liên quan đến đề tài**
 
 | Thành phần | Nội dung |
 |---|---|
@@ -104,6 +135,8 @@ Báo cáo đi theo khung Vấn đề → Giải pháp → Triển khai:
 - Hạn chế: đầu ra của LLM biến thiên giữa các lần chạy và dễ ảo giác (hallucination), nên khó tin tưởng để tự động xử lý sự cố; chi phí gọi LLM cũng tăng theo số sự cố.
 
 **Thành phần liên quan đến đề tài**
+
+**Bảng 2.3. Thành phần AI Agent liên quan đến đề tài**
 
 | Thành phần | Nội dung |
 |---|---|
@@ -125,6 +158,8 @@ Báo cáo đi theo khung Vấn đề → Giải pháp → Triển khai:
   - Kèm theo là Plan Compiler và bước kiểm tra (validation) để bảo đảm Plan đầy đủ và thực thi được.
 - So sánh với các hướng khác:
 
+**Bảng 3.1. So sánh các hướng dùng LLM trong xử lý sự cố**
+
 | Hướng | Cách làm | Hạn chế |
 |---|---|---|
 | Để LLM đọc TSG và tự xử lý lúc sự cố | LLM chạy TSG trực tiếp | Chất lượng TSG kém; đầu ra không ổn định, dễ ảo giác; chi phí gọi LLM lặp lại ở mỗi sự cố |
@@ -140,14 +175,12 @@ Báo cáo đi theo khung Vấn đề → Giải pháp → Triển khai:
 
 ## 3.2. Plan dạng lưu đồ
 
-- Plan là đồ thị có hướng theo kiểu lưu đồ BPMN: mỗi nút là một bước, cạnh liền thể hiện luồng thực thi, cạnh đứt nét thể hiện luồng dữ liệu giữa các bước. Cho phép vòng lặp.
+- Plan là đồ thị có hướng theo kiểu lưu đồ BPMN (Business Process Model and Notation): mỗi nút là một bước, cạnh liền thể hiện luồng thực thi, cạnh đứt nét thể hiện luồng dữ liệu giữa các bước. Cho phép vòng lặp.
 - Ba loại bước:
   - **Hành động (action):** gọi một công cụ với các tham số cần thiết; luôn có đúng một bước kế tiếp.
   - **Điều kiện (condition):** rẽ nhánh theo biểu thức (ví dụ CPU > 60%); có từ hai bước kế tiếp trở lên.
   - **Sự kiện (event):** chờ một hành động bên ngoài hoặc hẹn giờ rồi mới chạy tiếp.
-- Hai loại công cụ:
-  - *Script tool:* chương trình thông thường, chạy trực tiếp mà không cần LLM; gồm công cụ truy xuất dữ liệu và công cụ thực hiện hành động.
-  - *Semantic tool:* dùng LLM để đọc hiểu, ví dụ trích thông tin từ mô tả sự cố hoặc phân tích kết quả truy vấn.
+- Mỗi bước hành động gọi một công cụ thuộc một trong hai loại đã nêu ở mục 2.3: script tool (chạy xác định, không cần LLM) hoặc semantic tool (dùng LLM để đọc hiểu).
 - Plan Compiler kiểm tra các quy tắc như: mọi bước hành động đều có công cụ, mọi bước đều đến được, biểu thức điều kiện hợp lệ, đầu vào của mỗi bước lấy được từ bước trước/sự cố/giá trị định sẵn.
 - Ví dụ rút gọn trong bài báo — TSG xử lý độ trễ cao của web server: xác định web server bị chậm → lấy độ trễ → nếu độ trễ vượt ngưỡng thì lấy mức dùng CPU → nếu CPU > 60% thì tăng số máy chủ, chờ một giờ rồi quay lại bước lấy độ trễ; nếu không thì ghi tóm tắt và chuyển cho kỹ sư; nếu độ trễ không vượt ngưỡng thì ghi tóm tắt hành động và đóng sự cố.
 
@@ -163,6 +196,8 @@ Báo cáo đi theo khung Vấn đề → Giải pháp → Triển khai:
 
 Chuỗi tác vụ trong phạm vi đề tài: nhận cảnh báo → thu thập log/metrics → phân tích và đề xuất hành động → lập báo cáo sự cố. Giải pháp Planner/Executor được áp dụng như sau:
 
+**Bảng 3.2. Áp dụng giải pháp cho các khâu xử lý sự cố**
+
 | Khâu | Cách giải pháp áp dụng | Mức bài báo hỗ trợ |
 |---|---|---|
 | Nhận cảnh báo/sự cố | Executor được kích hoạt khi có sự cố mới và lấy Plan tương ứng. Việc ánh xạ sự cố → TSG dựa vào ánh xạ có sẵn (bài báo không đề xuất cách ánh xạ mới) | Có, nhưng bài báo **không** làm lọc cảnh báo hay giảm quá tải cảnh báo; việc này là hướng mở rộng |
@@ -170,27 +205,23 @@ Chuỗi tác vụ trong phạm vi đề tài: nhận cảnh báo → thu thập 
 | Phân tích và đề xuất/thực hiện hành động | Các bước điều kiện rẽ nhánh theo ngưỡng; các bước hành động thực hiện khắc phục tạm (ví dụ tăng số máy chủ) hoặc leo thang cho kỹ sư | Có, nhưng ở mức *khắc phục tạm theo Plan đã duyệt*; **không** làm RCA |
 | Lập báo cáo sự cố | Executor ghi các hành động và quyết định vào nhật ký sự cố, có bước tóm tắt hành động và đóng sự cố; phục vụ kiểm tra sau sự cố | Một phần: ghi nhật ký có; sinh báo cáo postmortem hoàn chỉnh **chưa** được bài báo chứng minh |
 
-- Phần nằm ngoài những gì LLexus chứng minh (lọc cảnh báo, RCA, sinh postmortem) chỉ nên trình bày như hướng mở rộng, không khẳng định là kết quả của bài báo.
+- Phần nằm ngoài những gì LLexus chứng minh (lọc cảnh báo, RCA, sinh postmortem) nên báo cáo chỉ nêu như hướng mở rộng, không coi là kết quả của bài báo.
 
 # IV. TRIỂN KHAI
 
 ## 4.1. Kiến trúc tổng thể
 
-- Kiến trúc logic tham khảo gồm hai luồng, lấy cảm hứng từ cách LLexus [1] hiện thực hóa:
+- Kiến trúc logic tham khảo gồm hai luồng, lấy cảm hứng từ cách LLexus [1] hiện thực hóa (Hình 4.1):
+  - *Ngoại tuyến:* khi TSG được tạo hoặc sửa, Planner biến TSG thành Plan. Plan qua Plan Compiler rồi được kỹ sư rà soát. Nếu chưa đạt, kỹ sư sửa TSG và chạy lại Planner; nếu đạt, Plan được duyệt và lưu lại.
+  - *Trực tuyến:* khi có sự cố mới, Executor lấy Plan đã duyệt tương ứng và chạy từng bước. Executor gọi công cụ đã đăng ký để tác động lên hệ thống, lưu kết quả vào kho trạng thái và ghi nhật ký sự cố.
 
-```
-NGOẠI TUYẾN — khi TSG được tạo/sửa
-TSG + danh sách công cụ → Tool Selection → Plan Schema Extractor → Step Details Extractor → Plan (JSON)
-      ▲                    (mỗi thành phần đều có Validation; Plan cuối cùng qua Plan Compiler)
-      └── Kỹ sư xem Plan + phản hồi → sửa TSG → chạy lại Planner
+![Hình 4.1. Kiến trúc logic tham khảo: luồng ngoại tuyến (Planner) và trực tuyến (Executor)](images/kien-truc-4-1.png)
 
-TRỰC TUYẾN — khi có sự cố
-Sự cố mới → lấy Plan liên quan → Executor chạy từng bước ⇄ Kho trạng thái
-                                   ├─ gọi công cụ (script / semantic) → hành động trên hệ thống thật
-                                   └─ ghi nhật ký sự cố / leo thang cho kỹ sư
-```
+*Hình 4.1. Kiến trúc logic tham khảo gồm luồng ngoại tuyến (Planner) và luồng trực tuyến (Executor), lấy cảm hứng từ LLexus [1].*
 
-- **Các thành phần của Planner** (mỗi thành phần là một lời gọi LLM riêng):
+**Các thành phần dùng LLM của Planner** (mỗi thành phần là một lời gọi LLM riêng):
+
+**Bảng 4.1. Các thành phần dùng LLM của Planner**
 
 | Thành phần | Vai trò |
 |---|---|
@@ -198,11 +229,13 @@ Sự cố mới → lấy Plan liên quan → Executor chạy từng bước ⇄
 | Plan Schema Extractor | Dựng khung Plan cấp cao: mô tả từng bước, loại bước, bước kế tiếp và biểu thức cho các bước điều kiện |
 | Step Details Extractor | Với từng bước: chọn công cụ, xác định tham số đầu vào cùng nguồn của chúng, và đầu ra; nếu không có công cụ phù hợp thì đề xuất công cụ mới (kèm mô tả) |
 | Validation | Sau mỗi thành phần trên, LLM tự rà soát đầu ra theo bộ mục tiêu (self-reflection); nếu không hợp lệ thì chạy lại thành phần đó kèm lý do và gợi ý sửa, lặp tới khi hợp lệ hoặc hết số lần thử; khi đó phản hồi được gửi cho người viết TSG |
-| Plan Compiler | Kiểm tra Plan bằng các quy tắc cố định (xem mục 3.2) |
 
+- Sau các thành phần trên, Plan Compiler kiểm tra Plan bằng các quy tắc cố định, không gọi LLM (xem mục 3.2).
 - Đầu ra của Planner là một đối tượng JSON mô tả các bước, quan hệ giữa chúng và chi tiết để thực thi từng bước.
 - **Executor** có trạng thái (stateful): với mỗi bước, nó thu thập tham số từ kho trạng thái, gọi công cụ tương ứng rồi lưu kết quả lại cho các bước sau. Semantic tool được chạy bằng LLM với prompt riêng cho bước đó. Executor cũng xử lý phần hạ tầng và xác thực cần thiết, và có thể tạm dừng rồi chạy tiếp khi chờ sự kiện bên ngoài.
 - **Công nghệ LLexus đã dùng** (có thể thay bằng nền tảng tương đương khi áp dụng kiến trúc logic này):
+
+**Bảng 4.2. Công nghệ LLexus đã dùng**
 
 | Thành phần | Công nghệ trong LLexus |
 |---|---|
@@ -217,6 +250,8 @@ Sự cố mới → lấy Plan liên quan → Executor chạy từng bước ⇄
 - **Mô tả công cụ là điều kiện để Planner chọn đúng:** vì LLM đánh giá công cụ dựa trên ngữ nghĩa nên mỗi công cụ phải có tên dễ hiểu, mô tả mục đích, và danh sách tham số vào/ra chi tiết (thường lấy được từ tài liệu của công cụ).
 - **Ví dụ các công cụ theo từng khâu** (trích từ ví dụ web server của bài báo):
 
+**Bảng 4.3. Ví dụ công cụ theo từng khâu**
+
 | Khâu | Công cụ ví dụ | Loại |
 |---|---|---|
 | Nhận sự cố | Xác định máy chủ bị ảnh hưởng từ mô tả và chỉ số của sự cố | Semantic tool |
@@ -230,6 +265,8 @@ Sự cố mới → lấy Plan liên quan → Executor chạy từng bước ⇄
 ## 4.3. Case study
 
 ### 4.3.1. Các case study trong bài báo LLexus
+
+**Bảng 4.4. Các case study trong bài báo LLexus**
 
 | Case study | Đặc điểm TSG | Kết quả |
 |---|---|---|
@@ -251,13 +288,16 @@ Sự cố mới → lấy Plan liên quan → Executor chạy từng bước ⇄
 5. Nếu có phiên ở trạng thái "idle in transaction" quá 5 phút: đóng các phiên đó. Nếu không: tăng kích thước pool tạm thời lên mức đã được duyệt.
 6. Chờ 5 phút, lấy lại mức dùng pool. Nếu < 70%: ghi tóm tắt và đóng sự cố; ngược lại: leo thang cho kỹ sư DB.
 
-**Plan do Planner sinh ra:**
+**Plan sau khi kỹ sư rà soát và duyệt:**
+
+**Bảng 4.5. Plan xử lý nghẽn Database Connection Pool**
 
 | # | Bước | Loại | Công cụ |
 |---|---|---|---|
 | 1 | Xác định dịch vụ và DB từ sự cố | Hành động | Semantic tool |
 | 2 | Lấy số kết nối đang dùng/tối đa | Hành động | Script tool (metrics) |
-| 3 | Mức dùng pool > 90%? | Điều kiện | — |
+| 3 | Mức dùng pool > 90%? (Đúng → bước 4; Sai → bước 3b) | Điều kiện | — |
+| 3b | Ghi nhận không phải nghẽn pool và chuyển kỹ sư DB | Hành động | Script tool (Incident) |
 | 4 | Lấy danh sách phiên giữ kết nối lâu | Hành động | Script tool (truy vấn DB) |
 | 5 | Có phiên "idle in transaction" > 5 phút? | Điều kiện | — |
 | 6a | Đóng các phiên đó | Hành động | Script tool (hành động) |
@@ -282,6 +322,8 @@ Sự cố mới → lấy Plan liên quan → Executor chạy từng bước ⇄
 - **Giao diện web:** demo được bọc thành ứng dụng web (backend FastAPI, frontend React) chạy tại `localhost`, gồm hai màn. *Màn "Sự cố xảy ra"*: khi gây sự cố, chỉ số giả lập (mức dùng pool, độ trễ, tỉ lệ lỗi) xấu đi, cảnh báo nổ rồi Agent tự chạy Plan đã duyệt; lưu đồ sáng dần từng bước, chỉ số hồi phục, có nhật ký sự cố và nút chạy lại 10 lần để kiểm tra tính xác định; có thể bật chốt kỹ sư xác nhận bước rủi ro cao (đề xuất của báo cáo, mục 5.3). *Màn "Chuẩn bị"*: phát lại **bản ghi một lần chạy thật** của Planner (ghi sẵn, không phải sinh trực tiếp), kỹ sư rà soát và sửa Plan, chạy thử Plan trên 4 kịch bản so với yêu cầu của TSG, rồi duyệt; Plan đã duyệt là Plan dùng ở màn "Sự cố". Backend dùng lại nguyên mã Planner/Executor/Compiler của demo; chỉ số, cảnh báo và đồng hồ đều là giả lập.
 - **Ánh xạ sang kiến trúc 4.1:**
 
+**Bảng 4.6. Ánh xạ demo sang kiến trúc**
+
 | Thành phần kiến trúc | Trong demo |
 |---|---|
 | Tool Selection → Plan Schema → Step Details | Planner gọi LLM theo ba giai đoạn; đầu ra ép theo JSON schema; tham số của từng bước chỉ được chọn trong các nguồn đúng kiểu |
@@ -293,6 +335,8 @@ Sự cố mới → lấy Plan liên quan → Executor chạy từng bước ⇄
 
 - **Chạy Executor với Plan đã duyệt trên bốn kịch bản mô phỏng:**
 
+**Bảng 4.7. Kết quả chạy Executor trên bốn kịch bản mô phỏng**
+
 | Kịch bản | Đường đi của Executor | Kết quả |
 |---|---|---|
 | `idle` — 42 phiên treo, pool 97% | Đóng phiên → chờ 5 phút → pool 55% | Đóng sự cố |
@@ -300,12 +344,20 @@ Sự cố mới → lấy Plan liên quan → Executor chạy từng bước ⇄
 | `unresolved` — chỉ 5 phiên treo | Đóng phiên → chờ → pool vẫn 92% | Leo thang cho DBA |
 | `healthy` — pool chỉ 40% | Không vượt 90% | Ghi nhận không phải nghẽn pool, chuyển kỹ sư |
 
+![Hình 4.2. Màn "Sự cố xảy ra" của demo](images/demo-su-co-4-2.png)
+
+*Hình 4.2. Màn "Sự cố xảy ra" sau khi Executor xử lý xong kịch bản `idle`: mức dùng pool giảm từ 97% còn 55%, lưu đồ tô sáng đường đã chạy (môi trường mô phỏng).*
+
 - **Quan sát khi chạy:**
-  - Executor chạy lại 10 lần cho cùng đường đi và kết quả (10/10), chỉ gọi LLM một lần ở semantic tool; nhật ký sự cố ghi đủ hành động.
+  - Executor chạy lại 10 lần cho cùng đường đi và kết quả (10/10), chỉ gọi LLM một lần ở semantic tool (khi bật LLM; nếu không, semantic tool dùng quy tắc dự phòng); nhật ký sự cố ghi đủ hành động.
   - Với TSG có bước chưa có công cụ (xóa cache Redis), Planner không tự bịa công cụ mà phản hồi cho người viết TSG.
   - Planner với mô hình 7B **không ổn định**: có lần không dựng được khung hợp lệ phải thử lại, có lần Plan qua được Plan Compiler nhưng vẫn sai ngữ nghĩa (bỏ nhánh "không phải nghẽn pool → leo thang" hoặc bỏ bước kiểm tra "có phiên treo?"), và bước tự kiểm tra bằng LLM của mô hình nhỏ không phát hiện được. Vì vậy Plan dùng cho Executor trong demo là Plan đã được kỹ sư đọc và duyệt.
-  - Bản ghi một lần chạy thật của Planner cho ra Plan qua Plan Compiler nhưng **cả 4 kịch bản chạy thử đều lệch yêu cầu của TSG** (nhánh "không phải nghẽn pool" nối nhầm sang bước tăng pool, thiếu bước kiểm tra "có phiên treo?"). Sau khi kỹ sư sửa ba chỗ trên giao diện (đổi nhánh, thêm bước điều kiện, đổi bước kế tiếp), cả 4 kịch bản khớp TSG và Plan được duyệt.
+  - Bản ghi một lần chạy thật của Planner cho ra Plan qua Plan Compiler nhưng **cả 4 kịch bản chạy thử đều lệch yêu cầu của TSG** (nhánh "không phải nghẽn pool" nối nhầm sang bước tăng pool, thiếu bước kiểm tra "có phiên treo?"). Sau khi kỹ sư sửa ba chỗ trên giao diện (đổi nhánh, thêm bước điều kiện, đổi bước kế tiếp), cả 4 kịch bản khớp TSG và Plan được duyệt. Lưu ý: việc sửa thẳng vào Plan là cách đơn giản hóa của demo để trình diễn nhanh; theo LLexus (mục 3.3), TSG mới là nguồn chân lý, nên khi áp dụng thật kỹ sư cần đưa các chỗ sửa này vào TSG rồi chạy lại Planner.
   - Khi chuẩn bị bản ghi còn phát hiện Planner chạy ở nhiệt độ 0 nên **xác định hoàn toàn**: bấm sinh lại hoặc thử lại bên trong Planner cho đúng kết quả cũ (đây là lý do một số lần sinh live lặp lại cùng một lỗi). Demo đã sửa để các lần thử lại dùng độ ngẫu nhiên nhẹ.
+
+![Hình 4.3. Chạy thử Plan trước khi duyệt](images/demo-chay-thu-4-3.png)
+
+*Hình 4.3. Chạy thử Plan do Planner sinh (bản ghi sẵn) trước khi kỹ sư sửa: cả 4 kịch bản lệch yêu cầu của TSG dù Plan đã qua Plan Compiler.*
 
 # V. ĐÁNH GIÁ VÀ KẾT LUẬN
 
@@ -320,6 +372,8 @@ Sự cố mới → lấy Plan liên quan → Executor chạy từng bước ⇄
 
 **Đánh giá kịch bản nghẽn Database Connection Pool** (nhận xét định tính của báo cáo)
 
+**Bảng 5.1. Đánh giá kịch bản nghẽn Database Connection Pool**
+
 | Tiêu chí | Nhận xét |
 |---|---|
 | Tính khả thi | Cao, vì sự cố đã biết, các bước điều tra rõ ràng và có sẵn công cụ cần thiết (metrics, truy vấn DB, admin) |
@@ -328,6 +382,8 @@ Sự cố mới → lấy Plan liên quan → Executor chạy từng bước ⇄
 | Điều kiện cần | TSG rõ ràng, công cụ được mô tả đầy đủ, Plan được kỹ sư duyệt kỹ |
 
 ## 5.2. Rủi ro ảo giác
+
+**Bảng 5.2. Rủi ro ảo giác và biện pháp**
 
 | Rủi ro | Biện pháp trong kiến trúc | Rủi ro còn lại |
 |---|---|---|
@@ -361,22 +417,22 @@ Sự cố mới → lấy Plan liên quan → Executor chạy từng bước ⇄
 - Dùng mô hình ngôn ngữ nhỏ (Small Language Model - SLM) để chạy nhanh và rẻ hơn (bài báo đề cập).
 - Học cách ánh xạ sự cố do khách hàng báo sang TSG phù hợp từ các sự cố đã xử lý (bài báo đề cập).
 - Dùng sớm hơn trong vòng đời sự cố, khi chỉ số đang xấu đi nhưng chưa vượt ngưỡng (bài báo đề cập).
-- Ngoài bài báo, đề tài có thể xem xét thêm: lọc cảnh báo, agent trực tuyến hỗ trợ RCA cho sự cố chưa biết, sinh báo cáo postmortem — cần trình bày là hướng mở rộng, chưa được LLexus chứng minh.
+- Ngoài bài báo, đề tài có thể xem xét thêm: lọc cảnh báo, agent trực tuyến hỗ trợ RCA cho sự cố chưa biết, sinh báo cáo postmortem — các hướng này chưa được LLexus chứng minh.
 
 ## 5.5. Kết luận
 
 - **Vấn đề:** TSG dài, khó đọc, thay đổi liên tục và chất lượng không đồng đều khiến việc khắc phục sự cố chậm; để LLM tự xử lý thì gặp ảo giác, kết quả không ổn định và chi phí tăng theo số sự cố.
 - **Giải pháp:** tách Planner (ngoại tuyến, có Human-in-the-loop) và Executor (trực tuyến, xác định); dùng LLM một lần để biến TSG thành Plan dạng lưu đồ đã được kỹ sư duyệt.
-- **Triển khai:** kiến trúc gồm các thành phần sinh Plan có kiểm tra ở từng bước và Executor có trạng thái, gọi công cụ cụ thể; được minh họa bằng các case study của bài báo và kịch bản nghẽn Database Connection Pool.
+- **Triển khai:** kiến trúc gồm các thành phần sinh Plan có kiểm tra ở từng bước và Executor có trạng thái, gọi công cụ cụ thể; được minh họa bằng các case study của bài báo, kịch bản nghẽn Database Connection Pool và bản demo mô phỏng.
 - **Đánh giá:** hướng tiếp cận khả thi và tiết kiệm chi phí khi số sự cố tăng, nhưng phụ thuộc chất lượng TSG, vẫn còn rủi ro ảo giác cần kiểm soát bằng kiểm tra và con người duyệt; bằng chứng định lượng về MTTM còn thiếu.
 
 ---
 
 **Tài liệu tham khảo**
 
-[1] P. Las-Casas, A. G. Kumbhare, R. Fonseca, and S. Agarwal, "LLexus: an AI agent system for incident management," Microsoft, 2024.
+[1] P. Las-Casas, A. G. Kumbhare, R. Fonseca, and S. Agarwal, "LLexus: an AI agent system for incident management," ACM SIGOPS Operating Systems Review, vol. 58, no. 1, pp. 23–36, 2024, doi: 10.1145/3689051.3689056.
 
-*Các nguồn dưới đây được trích gián tiếp qua danh mục tài liệu của [1]:*
+*Các nguồn [2]–[5] được trích gián tiếp qua danh mục tài liệu của [1]:*
 
 [2] D. Roy, X. Zhang, R. Bhave, C. Bansal, P. Las-Casas, R. Fonseca, and S. Rajmohan, "Exploring LLM-based agents for root cause analysis," FSE 2024.
 
@@ -385,3 +441,5 @@ Sự cố mới → lấy Plan liên quan → Executor chạy từng bước ⇄
 [4] S. Yao et al., "ReAct: Synergizing reasoning and acting in language models," ICLR 2023.
 
 [5] N. Shinn et al., "Reflexion: Language agents with verbal reinforcement learning," arXiv:2303.11366, 2023.
+
+[6] C. Majors, L. Fong-Jones, and G. Miranda, Observability Engineering. O'Reilly Media, 2022.

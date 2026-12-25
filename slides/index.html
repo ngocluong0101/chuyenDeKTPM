@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LLexus: AI Agent trong Quản lý Sự cố</title>
+<title>AI Agent trong Quản lý và Xử lý sự cố phần mềm</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -110,6 +110,64 @@
   .controls button:hover{background:#20262e;}
   .controls span{font-family:var(--mono);color:#aab2bb;font-size:15px;min-width:70px;text-align:center;}
   svg.icon{display:block;}
+  /* --- các slide bổ sung: phạm vi, kiến trúc, case study, rủi ro --- */
+  .two-col > .card{flex:1;}
+  .list-card{display:flex;flex-direction:column;gap:18px;}
+  .list-card h3{font-size:30px;font-weight:600;}
+  .list-card h3.ok{color:#7fd6a8;}
+  .list-card h3.no{color:#f08a7e;}
+  .list-card ul,.list-card ol{margin:0;padding-left:30px;display:flex;flex-direction:column;gap:14px;}
+  .list-card li{font-size:24px;line-height:1.45;}
+  .list-card.compact li{font-size:21px;gap:10px;}
+  .list-card.compact ul,.list-card.compact ol{gap:12px;}
+  .slide.dark .list-card li{color:var(--text-light-soft);}
+  .slide.dark .list-card li b{color:var(--text-light);}
+  .slide.light .list-card li{color:var(--text-dark-soft);}
+  .slide.light .list-card li b{color:var(--text-dark);}
+  .slide.light .list-card h3{color:var(--text-dark);}
+  .three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;}
+  .tag-note{font-family:var(--mono);font-size:15px;font-weight:500;color:var(--amber-dark);background:var(--amber-fill);border-radius:6px;padding:3px 8px;margin-left:8px;vertical-align:middle;}
+  .chip{display:inline-block;font-family:var(--mono);font-size:15px;font-weight:600;border-radius:6px;padding:1px 8px;margin-left:6px;vertical-align:2px;color:var(--text-dark);}
+  .chip.a{background:var(--blue-fill);} .chip.c{background:var(--amber-fill);} .chip.e{background:var(--green-fill);}
+  .tag-llm{display:inline-block;font-family:var(--mono);font-size:14px;font-weight:600;background:var(--amber);color:#3a2500;padding:2px 8px;border-radius:6px;vertical-align:middle;margin-left:6px;}
+  .lane{border-radius:20px;padding:20px 26px 24px;display:flex;flex-direction:column;gap:14px;}
+  .lane.off{background:#e9f0fa;border:1px solid #c9d8ef;}
+  .lane.on{background:#e5f3eb;border:1px solid #bfe0cc;}
+  .lane-label{font-family:var(--mono);font-size:20px;font-weight:600;letter-spacing:1px;}
+  .lane.off .lane-label{color:#2b5797;}
+  .lane.on .lane-label{color:#1f7a4d;}
+  .lane .flow-row{gap:14px;}
+  .lane .flow-box{padding:18px 20px;gap:8px;border-radius:16px;}
+  .lane .flow-box h3{font-size:23px;}
+  .lane .flow-box p{font-size:19px;}
+  .lane .flow-box.wide{flex:1.5;}
+  .lane .flow-box.human{background:var(--amber-fill);border-color:var(--amber-fill-border);}
+  .lane .flow-box.alert{background:#fde8e6;border-color:#f0b4ac;}
+  .lane .flow-arrow{width:32px;color:#8a8372;}
+  .lane-link{text-align:center;font-family:var(--mono);font-size:20px;font-weight:600;color:#1f7a4d;margin:14px 0;}
+  .side-stack{display:flex;flex-direction:column;gap:22px;}
+  .cycle{display:grid;grid-template-columns:1fr 34px 1fr 34px 1fr 34px 1fr 34px 1fr;row-gap:18px;align-items:stretch;}
+  .cycle .flow-box{padding:24px 22px;gap:10px;}
+  .cycle .flow-box h3{font-size:24px;}
+  .cycle .flow-box p{font-size:19px;}
+  .cycle .flow-box.muted{background:var(--ivory2);border-style:dashed;}
+  .cycle .num{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--amber-dark);}
+  .cycle-arrow{width:30px;align-self:center;color:#8a8372;}
+  .bar{border-radius:12px;padding:12px 18px;font-size:21px;font-weight:600;text-align:center;}
+  .bar.agent{grid-column:5/8;background:var(--amber);color:#3a2500;}
+  .bar.mttm{grid-column:1/8;border:2px solid #8a8372;border-top:none;border-radius:0 0 14px 14px;color:var(--text-dark-soft);font-weight:500;padding-top:8px;}
+  .bar-note{grid-column:9/10;grid-row:2/4;font-size:18px;line-height:1.4;color:var(--text-dark-soft);align-self:start;}
+  .note-light{font-size:23px;line-height:1.5;color:var(--text-dark-soft);margin-top:34px;}
+  table.compare td,table.compare th{font-size:22px;padding:16px 18px;line-height:1.4;vertical-align:top;}
+  table.compare th{color:var(--amber);font-family:var(--mono);font-size:19px;font-weight:600;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--navy-border);}
+  table.compare td{color:var(--text-light-soft);}
+  table.compare td:first-child{color:var(--text-light);font-weight:600;width:27%;}
+  table.compare tr.hl td{background:#2a2112;color:var(--text-light);}
+  table.compare tr.hl td:first-child{color:var(--amber);}
+  .slide.light .list-card h3{color:var(--text-dark);}
+  .thanks-wrap{display:flex;flex-direction:column;gap:30px;margin-top:110px;}
+  .thanks-title{font-size:112px;font-weight:700;line-height:1.08;}
+  .thanks-sub{font-size:32px;line-height:1.5;color:var(--text-light-soft);}
 </style>
 </head>
 <body>
@@ -132,31 +190,59 @@
       </div>
     </section>
 
+    <section class="slide light footer-pad" id="incident">
+      <div class="header">
+        <p class="eyebrow">01 — Vấn đề</p>
+        <h2>Quản lý sự cố phần mềm là gì?</h2>
+      </div>
+      <p style="font-size:29px;line-height:1.55;margin-bottom:40px;"><b>Sự cố</b> là sự kiện khiến dịch vụ ngừng hoạt động hoặc chạy chậm đi. <b>Quản lý sự cố</b> là phát hiện và xử lý để khôi phục dịch vụ nhanh nhất có thể.</p>
+      <div class="flow-row">
+        <div class="flow-box"><h3>Phát hiện</h3><p>Giám sát tự tạo sự cố khi chỉ số vượt ngưỡng, hoặc con người báo.</p></div>
+        <svg class="flow-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div class="flow-box"><h3>Phân loại</h3><p>Xác định mức độ nghiêm trọng và ai xử lý.</p></div>
+        <svg class="flow-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div class="flow-box"><h3>Chẩn đoán</h3><p>Xem log, chỉ số để biết hệ thống đang bị gì.</p></div>
+        <svg class="flow-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div class="flow-box"><h3>Khắc phục tạm</h3><p>Đưa dịch vụ trở lại hoạt động bình thường.</p></div>
+        <svg class="flow-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div class="flow-box"><h3>Rút kinh nghiệm</h3><p>Phân tích sau sự cố dựa trên nhật ký đã ghi.</p></div>
+      </div>
+      <div class="pill-row">
+        <span class="pill">MTTM — thời gian trung bình để khắc phục tạm một sự cố</span>
+      </div>
+      <div class="footer"><span>Khái niệm theo LLexus [1] và thông lệ ngành</span><span>02 / 13</span></div>
+    </section>
+
     <section class="slide dark footer-pad" id="problem">
       <div class="header">
-        <p class="eyebrow">01 — Bối cảnh &amp; vấn đề</p>
-        <h2>Troubleshooting Guide (TSG): tải trọng khổng lồ, chất lượng bấp bênh</h2>
+        <p class="eyebrow">01 — Vấn đề</p>
+        <h2>Xử lý sự cố thủ công đang chậm ở đâu?</h2>
       </div>
+      <div class="cs-grid">
+        <div class="card cs-card"><p class="tag">Làm tay giữa lúc áp lực</p><p>Kỹ sư trực phải đọc tài liệu hướng dẫn xử lý sự cố (Troubleshooting Guide - TSG), tra log, xem chỉ số rồi tự quyết định bước tiếp theo trong khi dịch vụ đang gián đoạn.</p></div>
+        <div class="card cs-card"><p class="tag">Tài liệu dài, khó đọc</p><p>Nhiều tài liệu viết mơ hồ, thiếu bước hoặc đã lỗi thời. Người xử lý mất thời gian để hiểu trước khi làm được việc.</p></div>
+        <div class="card cs-card"><p class="tag">Khó tự động hóa bằng code</p><p>Tài liệu được cập nhật liên tục, nên viết chương trình tự động cho từng tài liệu không theo kịp. Hệ quả chung: MTTM bị kéo dài.</p></div>
+      </div>
+      <p style="font-family:var(--mono);font-size:20px;color:var(--text-light-soft);margin:48px 0 20px;">DẪN CHỨNG: KHẢO SÁT TẠI MICROSOFT</p>
       <div class="stat-grid">
-        <div class="card"><div class="stat-number">50.000+</div><div class="stat-label">TSG đang được sử dụng tại Microsoft</div></div>
-        <div class="card"><div class="stat-number">60.000+</div><div class="stat-label">kỹ sư on-call phải tra cứu TSG</div></div>
-        <div class="card"><div class="stat-number">815 từ</div><div class="stat-label">độ dài trung vị một TSG (tối đa ~5.500 từ)</div></div>
-        <div class="card"><div class="stat-number">~20 năm</div><div class="stat-label">học vấn cần có để đọc hiểu TSG (Flesch-Kincaid)</div></div>
+        <div class="card"><div class="stat-number">50.000+</div><div class="stat-label">TSG đang được sử dụng, cho hơn 60.000 kỹ sư</div></div>
+        <div class="card"><div class="stat-number">815 từ</div><div class="stat-label">độ dài trung vị của 54 TSG một nhóm (dài nhất trên 5.500)</div></div>
+        <div class="card"><div class="stat-number">~20 năm</div><div class="stat-label">học vấn cần có để đọc hiểu một số TSG (Flesch-Kincaid)</div></div>
+        <div class="card"><div class="stat-number">19 ngày</div><div class="stat-label">khoảng cách trung vị giữa hai lần cập nhật (54 TSG)</div></div>
       </div>
-      <p style="font-size:27px;line-height:1.6;color:var(--text-light-soft);margin-top:44px;">TSG dài, thiếu nhất quán và nhanh lỗi thời khiến kỹ sư mất nhiều thời gian tra cứu, gây quá tải cảnh báo (Alert Fatigue); trong khi tự động hóa theo luật cứng (rule-based) lại không đủ linh hoạt để theo kịp thay đổi liên tục của hệ thống. Hệ quả: thời gian khắc phục sự cố (MTTM) bị kéo dài.</p>
-      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>02 / 10</span></div>
+      <div class="footer"><span>LLexus [1]; 50.000 TSG trích từ Shetty et al.</span><span>03 / 13</span></div>
     </section>
 
     <section class="slide dark footer-pad" id="naive">
       <div class="header">
-        <p class="eyebrow">01 — Bối cảnh &amp; vấn đề</p>
-        <h2>Vì sao để LLM tự đọc và thực thi TSG trực tiếp lại thất bại?</h2>
+        <p class="eyebrow">01 — Vấn đề</p>
+        <h2>Vì sao để LLM tự đọc và thực thi TSG trực tiếp không đáng tin cậy?</h2>
       </div>
       <div class="reason-grid">
         <div class="reason-card card">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.7 3.86a2 2 0 0 0-3.4 0Z"/></svg>
           <h3>Chất lượng TSG không đồng đều</h3>
-          <p>Ngôn ngữ mơ hồ, thiếu bước, input/output không nhất quán, thông tin lỗi thời — ngay cả kỹ sư giỏi cũng khó làm theo.</p>
+          <p>Ngôn ngữ mơ hồ, thiếu bước, input/output không nhất quán, thông tin lỗi thời — kỹ sư giỏi nhưng chưa quen dịch vụ cũng khó làm theo.</p>
         </div>
         <div class="reason-card card">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
@@ -172,16 +258,52 @@
       <div style="margin-top:36px;">
         <div class="callout">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg>
-          <p>Hướng giải quyết của LLexus: tách <b>lập kế hoạch</b> (một lần, có người duyệt) ra khỏi <b>thực thi</b> (nhiều lần, không cần LLM).</p>
+          <p>Hướng tiếp cận của đề tài (tham khảo mô hình LLexus): tách <b>lập kế hoạch</b> (một lần, có người duyệt) ra khỏi <b>thực thi</b> (nhiều lần, xác định; LLM chỉ dùng bên trong từng bước).</p>
         </div>
       </div>
-      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>03 / 10</span></div>
+      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>04 / 13</span></div>
+    </section>
+
+    <section class="slide light footer-pad" id="agent">
+      <div class="header">
+        <p class="eyebrow">02 — Cơ sở lý thuyết</p>
+        <h2>AI Agent là gì?</h2>
+      </div>
+      <p style="font-size:29px;line-height:1.55;margin-bottom:40px;">Hệ thống dùng <b>mô hình ngôn ngữ lớn (LLM)</b> làm bộ não suy luận: không chỉ trả lời bằng chữ mà còn <b>lập kế hoạch và hành động</b> để đạt mục tiêu.</p>
+      <div class="flow-row">
+        <div class="flow-box"><h3>Nhận mục tiêu</h3><p>Ví dụ: khôi phục dịch vụ đang bị chậm.</p></div>
+        <svg class="flow-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div class="flow-box"><h3>Lập kế hoạch</h3><p>Chia việc thành các bước cần làm.</p></div>
+        <svg class="flow-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div class="flow-box"><h3>Hành động</h3><p>Lấy dữ liệu và thao tác trên hệ thống.</p></div>
+        <svg class="flow-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        <div class="flow-box"><h3>Ghi nhớ</h3><p>Lưu kết quả để quyết định bước tiếp theo hoặc dừng.</p></div>
+      </div>
+      <div class="two-col" style="margin-top:40px;">
+        <div class="card list-card"><h3>Khác chatbot ở đâu?</h3><ul><li><b>Chatbot:</b> trả lời câu hỏi, người dùng tự đi làm.</li><li><b>AI Agent:</b> tự thực hiện các bước và dùng kết quả của bước trước.</li></ul></div>
+        <div class="card list-card"><h3>Hạn chế cần lưu ý</h3><ul><li>Kết quả có thể khác nhau giữa các lần chạy.</li><li>Có thể "ảo giác" (hallucination): trả lời sai nhưng nghe rất hợp lý, nên cần con người giám sát.</li></ul></div>
+      </div>
+      <div class="footer"><span>Khái niệm chung về AI Agent</span><span>05 / 13</span></div>
+    </section>
+
+    <section class="slide dark footer-pad" id="stages">
+      <div class="header">
+        <p class="eyebrow">03 — Giải pháp</p>
+        <h2>AI Agent giúp được gì ở từng khâu xử lý sự cố?</h2>
+      </div>
+      <div class="step-grid" style="grid-template-columns:repeat(4,1fr);gap:22px;">
+        <div class="card step-card" style="gap:22px;padding:40px 32px;"><div class="step-num">01</div><h3>Nhận cảnh báo</h3><p style="font-size:23px;line-height:1.55;">Tự khởi động khi có sự cố mới và lấy đúng kế hoạch xử lý.</p></div>
+        <div class="card step-card" style="gap:22px;padding:40px 32px;"><div class="step-num">02</div><h3>Thu thập dữ liệu</h3><p style="font-size:23px;line-height:1.55;">Tự lấy log, chỉ số và đọc hiểu kết quả.</p></div>
+        <div class="card step-card" style="gap:22px;padding:40px 32px;"><div class="step-num">03</div><h3>Phân tích, khắc phục</h3><p style="font-size:23px;line-height:1.55;">So với ngưỡng, rẽ nhánh theo kế hoạch đã duyệt; khắc phục tạm hoặc chuyển kỹ sư.</p></div>
+        <div class="card step-card" style="gap:22px;padding:40px 32px;"><div class="step-num">04</div><h3>Ghi nhật ký, đóng sự cố</h3><p style="font-size:23px;line-height:1.55;">Ghi nhật ký hành động, tóm tắt và đóng sự cố.</p></div>
+      </div>
+      <div class="footer"><span>Đối chiếu khả năng với LLexus [1]</span><span>06 / 13</span></div>
     </section>
 
     <section class="slide light footer-pad" id="solution">
       <div class="header">
-        <p class="eyebrow">02 — Giải pháp</p>
-        <h2>Kiến trúc LLexus: tách Planner (ngoại tuyến) và Executor (trực tuyến)</h2>
+        <p class="eyebrow">03 — Giải pháp</p>
+        <h2>Giải pháp: tách lập kế hoạch (Planner) và thực thi (Executor)</h2>
       </div>
       <div class="flow-row">
         <div class="flow-box">
@@ -212,27 +334,31 @@
         <p class="pill">OFFLINE — sinh Plan một lần khi tạo/sửa TSG</p>
         <p class="pill">ONLINE — Executor chạy Plan mỗi khi có Incident</p>
       </div>
-      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>04 / 10</span></div>
+      <div class="footer"><span>Mô hình tham khảo: LLexus [1]</span><span>07 / 13</span></div>
     </section>
 
     <section class="slide dark footer-pad" id="planner">
       <div class="header">
-        <p class="eyebrow">02 — Giải pháp</p>
-        <h2>Planner: sinh Plan qua 4 bước, luôn có Human-in-the-loop</h2>
+        <p class="eyebrow">03 — Giải pháp</p>
+        <h2>Planner: AI lập kế hoạch, kỹ sư duyệt trước khi dùng</h2>
       </div>
-      <div class="step-grid">
-        <div class="card step-card"><div class="step-num">01</div><h3>Tool Selection</h3><p>Chọn bộ công cụ phù hợp (script hoặc semantic) từ danh sách sẵn có cho từng bước của TSG.</p></div>
-        <div class="card step-card"><div class="step-num">02</div><h3>Plan Schema Extractor</h3><p>Dựng khung Plan dạng lưu đồ: xác định các bước, loại bước và luồng thực thi.</p></div>
-        <div class="card step-card"><div class="step-num">03</div><h3>Step Details Extractor</h3><p>Trích xuất chi tiết: tool, input, output cho từng bước trong Plan.</p></div>
-        <div class="card step-card"><div class="step-num">04</div><h3>Validation</h3><p>Tự kiểm tra tính đầy đủ &amp; khả thi sau mỗi bước; phản hồi lỗi để tạo lại nếu cần.</p></div>
+      <div class="step-grid" style="grid-template-columns:repeat(4,1fr);gap:22px;">
+        <div class="card step-card"><div class="step-num">01</div><h3>AI lập Plan</h3><p>Đọc TSG, dựng các bước xử lý và tự kiểm tra lại; chỉ ra chỗ TSG thiếu hoặc mơ hồ.</p></div>
+        <div class="card step-card"><div class="step-num">02</div><h3>Kỹ sư xem Plan</h3><p>Kiểm tra các nhánh rẽ và những bước có tác động lớn.</p></div>
+        <div class="card step-card"><div class="step-num">03</div><h3>Sửa TSG nếu cần</h3><p>Làm rõ, bổ sung các trường hợp còn thiếu.</p></div>
+        <div class="card step-card"><div class="step-num">04</div><h3>Chạy lại và duyệt</h3><p>Lặp tới khi Plan đạt yêu cầu thì kỹ sư duyệt.</p></div>
       </div>
-      <p class="note">Sau mỗi vòng, kỹ sư (Human-in-the-loop) xem xét Plan sinh ra và có thể chỉnh sửa TSG để cải thiện — lặp lại đến khi đạt yêu cầu.</p>
-      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>05 / 10</span></div>
+      <div class="cs-grid" style="margin-top:30px;">
+        <div class="card cs-card"><p class="tag">TSG là nguồn chân lý</p><p>Plan có vấn đề thì sửa TSG rồi chạy lại, không sửa trực tiếp Plan. Nhờ vậy tài liệu cũng tốt dần lên.</p></div>
+        <div class="card cs-card"><p class="tag">Duyệt một lần</p><p>Duyệt khi viết TSG, không duyệt ở từng sự cố: con người không còn là điểm nghẽn nhưng vẫn nắm quyền kiểm soát.</p></div>
+        <div class="card cs-card"><p class="tag">Human-in-the-loop</p><p>Con người giám sát là cơ chế an toàn trọng tâm: AI đề xuất, kỹ sư quyết định.</p></div>
+      </div>
+      <div class="footer"><span>Mô hình tham khảo: LLexus [1]</span><span>08 / 13</span></div>
     </section>
 
     <section class="slide light footer-pad" id="plan-structure">
       <div class="header">
-        <p class="eyebrow">02 — Giải pháp</p>
+        <p class="eyebrow">03 — Giải pháp</p>
         <h2 style="font-size:48px;">Một Plan gồm 3 loại bước: Action · Condition · Event</h2>
       </div>
       <div class="diagram-wrap">
@@ -247,15 +373,17 @@
             <line x1="832" y1="154" x2="832" y2="188"/>
             <line x1="957" y1="248" x2="1184" y2="249"/>
             <line x1="707" y1="248" x2="420" y2="249"/>
-            <polyline points="1424,284 1424,350 832,350"/>
+            <line x1="1424" y1="284" x2="1424" y2="336"/>
+            <polyline points="1664,375 1696,375 1696,119 1086,119"/>
             <polyline points="210,284 210,350 832,350"/>
           </g>
         </svg>
         <div class="node ellipse" style="left:732px;top:0;width:200px;height:60px;">START</div>
-        <div class="node action" style="left:582px;top:84px;width:500px;height:70px;">App Metrics: đo latency</div>
-        <div class="node cond" style="left:707px;top:188px;width:250px;height:120px;">Latency &gt; 60%?</div>
-        <div class="node action" style="left:1184px;top:214px;width:480px;height:70px;">Admin Tool: Scale up</div>
-        <div class="node event" style="left:0;top:214px;width:420px;height:70px;">Event: chờ 1 giờ</div>
+        <div class="node action" style="left:582px;top:84px;width:500px;height:70px;">Resource Metrics: lấy mức dùng CPU</div>
+        <div class="node cond" style="left:707px;top:188px;width:250px;height:120px;">CPU &gt; 60%?</div>
+        <div class="node action" style="left:1184px;top:214px;width:480px;height:70px;">Admin Tool: tăng số máy chủ</div>
+        <div class="node event" style="left:1184px;top:340px;width:480px;height:70px;">Event: chờ 1 giờ rồi đo lại</div>
+        <div class="node action" style="left:0;top:214px;width:420px;height:70px;">Incident Tool: tóm tắt, chuyển kỹ sư</div>
         <div class="node ellipse" style="left:732px;top:350px;width:200px;height:60px;">END</div>
         <div class="branch-label" style="left:1040px;top:272px;color:#166b47;">Đúng</div>
         <div class="branch-label" style="left:500px;top:272px;color:#b45309;">Sai</div>
@@ -265,94 +393,107 @@
         <div class="legend-item"><div class="legend-swatch" style="background:var(--amber-fill);border:1px solid var(--amber-fill-border);"></div><p>Condition — rẽ nhánh</p></div>
         <div class="legend-item"><div class="legend-swatch" style="background:var(--green-fill);border:1px solid var(--green-border);"></div><p>Event — chờ hành động/thời gian</p></div>
       </div>
-      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>06 / 10</span></div>
+      <div class="footer"><span>Ví dụ rút gọn từ LLexus [1]</span><span>09 / 13</span></div>
     </section>
 
     <section class="slide dark footer-pad" id="executor">
       <div class="header">
-        <p class="eyebrow">02 — Giải pháp</p>
-        <h2>Executor: thực thi xác định (deterministic), có trạng thái</h2>
-      </div>
-      <div class="two-col">
-        <div class="col">
-          <div class="card"><h3 style="font-size:24px;font-weight:600;margin-bottom:10px;">Chạy theo Plan đã xác thực</h3><p style="font-size:21px;line-height:1.45;color:var(--text-light-soft);">Thực thi tuần tự theo Plan, hạn chế quyết định phát sinh ngoài kế hoạch.</p></div>
-          <div class="card"><h3 style="font-size:24px;font-weight:600;margin-bottom:10px;">Có trạng thái (stateful)</h3><p style="font-size:21px;line-height:1.45;color:var(--text-light-soft);">Dùng Azure Durable Functions: có thể tạm dừng/tiếp tục khi chờ hành động thủ công hoặc Event bên ngoài.</p></div>
-          <div class="card"><h3 style="font-size:24px;font-weight:600;margin-bottom:10px;">LLM chỉ trong phạm vi một bước</h3><p style="font-size:21px;line-height:1.45;color:var(--text-light-soft);">Không xuyên suốt toàn quy trình — giữ tính xác định và giảm chi phí vận hành.</p></div>
-        </div>
-        <div class="col" style="justify-content:center;">
-          <table class="slide-table">
-            <tr><th style="width:36%;">Tiêu chí</th><th style="width:32%;">Script tools</th><th style="width:32%;">Semantic tools</th></tr>
-            <tr><td>Mục đích</td><td>Thực thi lệnh/quy trình đã biết rõ</td><td>Diễn giải log/kết quả mơ hồ</td></tr>
-            <tr><td>Cách hoạt động</td><td>Chạy trực tiếp, không cần LLM</td><td>Gọi LLM riêng cho từng bước</td></tr>
-            <tr><td>Ví dụ</td><td>Resource metrics, Admin tool</td><td>Identify impacted server</td></tr>
-          </table>
-        </div>
-      </div>
-      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>07 / 10</span></div>
-    </section>
-
-    <section class="slide dark footer-pad" id="case-studies">
-      <div class="header">
-        <p class="eyebrow">03 — Đánh giá thực nghiệm</p>
-        <h2 style="font-size:48px;">3 Case Study trên Azure Service Fabric &amp; dịch vụ nội bộ Microsoft</h2>
+        <p class="eyebrow">03 — Giải pháp</p>
+        <h2>Executor: khi có sự cố, làm đúng theo Plan đã duyệt</h2>
       </div>
       <div class="cs-grid">
-        <div class="card cs-card"><p class="tag">6.1 — Fabric Upgrade Fails</p><p>TSG công khai, viết rõ ràng → Plan 5 bước sinh đúng trong một lần duy nhất, không cần chỉnh sửa.</p></div>
-        <div class="card cs-card"><p class="tag">6.2 — Backup Policy Stops</p><p>TSG có Condition &amp; Event step → cần 1 vòng Human-in-the-loop; Plan hoàn thiện tăng từ 12 lên 21 bước.</p></div>
-        <div class="card cs-card"><p class="tag">6.3 — Network Link Issue</p><p>TSG nội bộ chất lượng thấp → minh họa vai trò Semantic tool khi phân tích log/metrics mơ hồ.</p></div>
+        <div class="card cs-card"><p class="tag">Làm đúng kế hoạch</p><p>Chạy lần lượt các bước và rẽ nhánh theo điều kiện đã ghi sẵn. Cùng tình huống thì đi cùng một đường, không tự nghĩ thêm bước mới.</p></div>
+        <div class="card cs-card"><p class="tag">Nhớ được tiến độ</p><p>Lưu kết quả từng bước cho bước sau dùng. Có thể tạm dừng để chờ một khoảng thời gian hoặc chờ kỹ sư, rồi chạy tiếp.</p></div>
+        <div class="card cs-card"><p class="tag">Dùng AI có giới hạn</p><p>LLM chỉ được gọi ở những bước cần đọc hiểu, ví dụ đọc mô tả sự cố. LLM không quyết định luồng xử lý, nên ổn định và đỡ tốn chi phí.</p></div>
       </div>
       <div style="margin-top:36px;">
-        <div class="callout">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 8.5l10 6.5 10-6.5L12 2Z"/><path d="M2 15l10 6.5L22 15"/></svg>
-          <p><b>Bài học chính:</b> chất lượng TSG quyết định chất lượng Plan — LLexus biến việc cải thiện TSG thành một vòng lặp liên tục giữa người và AI.</p>
-        </div>
+        <div class="callout"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z"/></svg><p>Mục tiêu: kỹ sư không phải đọc tài liệu giữa lúc sự cố; mọi hành động được ghi nhật ký; không xử lý được thì chuyển cho kỹ sư.</p></div>
       </div>
-      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>08 / 10</span></div>
+      <div class="footer"><span>Mô hình tham khảo: LLexus [1]</span><span>10 / 13</span></div>
     </section>
 
-    <section class="slide light footer-pad" id="cost">
+    <section class="slide light footer-pad" id="arch">
       <div class="header">
-        <p class="eyebrow">03 — Đánh giá thực nghiệm</p>
-        <h2 style="font-size:44px;">Chi phí: LLexus hòa vốn rất nhanh và tiết kiệm hơn khi số sự cố tăng</h2>
+        <p class="eyebrow">04 — Triển khai</p>
+        <h2>Kiến trúc triển khai: từ TSG đến xử lý sự cố</h2>
       </div>
-      <p style="font-size:22px;line-height:1.5;color:var(--text-dark-soft);margin-bottom:30px;">LLexus trả chi phí sinh Plan một lần (~$1,15 trung bình), trong khi cách tiếp cận Online-only phải xử lý lại TSG ở mỗi sự cố (~$1,15/sự cố); cả hai cùng tốn thêm ~$0,5/sự cố để phân tích log/metrics.</p>
-      <div class="two-col">
-        <div class="col">
-          <h3 style="font-size:25px;font-weight:600;">Chi phí sinh Plan (case Fabric Upgrade)</h3>
-          <table class="slide-table">
-            <tr><th style="width:46%;">Thành phần</th><th style="width:27%;">Số lần gọi</th><th style="width:27%;">Chi phí</th></tr>
-            <tr><td>Tool Selector</td><td>1</td><td>$0,02</td></tr>
-            <tr><td>Plan Schema</td><td>2</td><td>$0,07</td></tr>
-            <tr><td>Step Details</td><td>5</td><td>$0,25</td></tr>
-            <tr><td>Validator</td><td>8</td><td>$0,26</td></tr>
-            <tr style="background:var(--amber) !important;font-weight:600;"><td>Tổng</td><td></td><td>$0,60</td></tr>
-          </table>
-        </div>
-        <div class="col">
-          <h3 style="font-size:25px;font-weight:600;">Ước tính chi phí tích lũy theo số sự cố</h3>
-          <table class="slide-table">
-            <tr><th style="width:34%;">Số sự cố</th><th style="width:33%;">LLexus</th><th style="width:33%;">Online-only</th></tr>
-            <tr><td>1</td><td>$1,65</td><td>$1,65</td></tr>
-            <tr><td>5</td><td>$3,65</td><td>$8,25</td></tr>
-            <tr><td>15</td><td>$8,65</td><td>$24,75</td></tr>
-          </table>
-          <p style="font-size:18px;line-height:1.4;color:var(--text-dark-soft2);">Ước tính minh họa dựa trên giả định chi phí của bài báo (Hình 10).</p>
+      <div class="lane off">
+        <p class="lane-label">① NGOẠI TUYẾN — khi TSG được tạo hoặc sửa</p>
+        <div class="flow-row">
+          <div class="flow-box"><h3>TSG + việc Agent làm được</h3><p>Tài liệu xử lý sự cố và danh sách thao tác được phép</p></div>
+          <svg class="flow-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="flow-box wide"><h3>Planner <span class="tag-llm">LLM</span></h3><p>Chọn thao tác → dựng khung các bước → điền chi tiết; mỗi phần đều được tự kiểm tra</p></div>
+          <svg class="flow-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="flow-box"><h3>Plan Compiler</h3><p>Kiểm tra bằng quy tắc cố định, không dùng LLM</p></div>
+          <svg class="flow-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="flow-box human"><h3>Kỹ sư duyệt Plan</h3><p>Chưa đạt → sửa TSG, chạy lại Planner</p></div>
         </div>
       </div>
-      <div class="footer"><span>LLexus — Las-Casas et al., Microsoft (2024)</span><span>09 / 10</span></div>
+      <p class="lane-link">▼ Plan đã duyệt được lưu lại, dùng cho mọi sự cố cùng loại</p>
+      <div class="lane on">
+        <p class="lane-label">② TRỰC TUYẾN — mỗi khi có sự cố mới</p>
+        <div class="flow-row">
+          <div class="flow-box alert"><h3>Sự cố mới</h3><p>Giám sát tạo khi chỉ số vượt ngưỡng</p></div>
+          <svg class="flow-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="flow-box wide"><h3>Executor</h3><p>Chạy từng bước của Plan đã duyệt; rẽ nhánh bằng biểu thức xác định; lưu kết quả vào kho trạng thái</p></div>
+          <svg class="flow-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="flow-box"><h3>Công cụ đã đăng ký</h3><p>Script tool chạy xác định; semantic tool <span class="tag-llm">LLM</span> trong 1 bước</p></div>
+          <svg class="flow-arrow icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <div class="flow-box"><h3>Nhật ký sự cố</h3><p>Ghi mọi hành động; đóng sự cố hoặc leo thang</p></div>
+        </div>
+      </div>
+      <div class="footer"><span>Tham khảo LLexus [1] — Hình 4.1 trong báo cáo</span><span>11 / 13</span></div>
     </section>
 
-    <section class="slide accent" id="conclusion">
-      <p class="eyebrow">04 — Kết luận</p>
-      <h1 class="conclusion-title">AI Agent có thể biến TSG thành hành động — nhưng con người vẫn giữ quyền quyết định cuối cùng.</h1>
-      <div class="takeaways" style="margin-top:48px;">
-        <div class="takeaway"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><p>LLexus giảm MTTM &amp; chi phí vận hành bằng cách tách lập kế hoạch (có người duyệt) khỏi thực thi (tự động, xác định).</p></div>
-        <div class="takeaway"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><p>Chất lượng TSG quyết định chất lượng Plan — AI Agent đồng thời là công cụ cải thiện tài liệu vận hành.</p></div>
-        <div class="takeaway"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><p>Hướng phát triển: dùng Small Language Models (SLM) để giảm chi phí hơn nữa;</p></div>
+    <section class="slide light footer-pad" id="risks">
+      <div class="header">
+        <p class="eyebrow">05 — Đánh giá</p>
+        <h2>Rủi ro, phân quyền và giới hạn</h2>
       </div>
-      <div class="conclusion-foot">
-        <span>Las-Casas, Kumbhare, Fonseca, Agarwal — LLexus: an AI agent system for incident management, Microsoft (2024)</span>
-        <span>10 / 10</span>
+      <div class="three-col">
+        <div class="card list-card compact">
+          <h3>Rủi ro ảo giác</h3>
+          <ul>
+            <li><b>Plan sai, thiếu nhánh:</b> Validation, Plan Compiler và kỹ sư duyệt Plan trước khi dùng.</li>
+            <li><b>Bịa công cụ, sai tham số:</b> Executor chỉ gọi công cụ đã đăng ký; Planner chỉ đề xuất công cụ còn thiếu để kỹ sư bổ sung; kiểm tra nguồn của từng tham số.</li>
+            <li><b>Hiểu sai log:</b> LLM chỉ dùng trong phạm vi một bước, không quyết định luồng.</li>
+            <li>Kiểm tra bằng LLM chưa chắc tổng quát hóa — bài báo coi là câu hỏi mở.</li>
+          </ul>
+        </div>
+        <div class="card list-card compact">
+          <h3>Phân quyền <span class="tag-note">đề xuất của báo cáo</span></h3>
+          <ul>
+            <li>Agent chỉ gọi công cụ đã đăng ký, không có quyền truy cập tự do (tránh công cụ tổng quát như SSH).</li>
+            <li>Phân loại công cụ theo mức rủi ro: chỉ đọc → hoàn tác được → tác động lớn.</li>
+            <li>Hành động rủi ro cao chờ kỹ sư xác nhận qua bước Event.</li>
+            <li>Thông tin xác thực nằm ở Executor, không đưa vào prompt; mọi hành động được ghi nhật ký.</li>
+          </ul>
+        </div>
+        <div class="card list-card compact">
+          <h3>Giới hạn</h3>
+          <ul>
+            <li>Bài báo mới đánh giá sơ bộ qua 3 case study, <b>chưa đo được mức giảm MTTM</b>.</li>
+            <li>Chỉ xử lý sự cố đã biết, có TSG; chỉ khắc phục tạm, không làm RCA.</li>
+            <li>Chất lượng Plan phụ thuộc chất lượng TSG.</li>
+            <li>Tình huống trong demo là giả định, chưa triển khai trên hệ thống thật.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer"><span>LLexus [1] · Phân quyền: đề xuất của báo cáo</span><span>12 / 13</span></div>
+    </section>
+
+    <section class="slide dark" id="thanks">
+      <div class="thanks-wrap">
+        <p class="eyebrow">Hỏi đáp</p>
+        <h1 class="thanks-title">Cảm ơn thầy cô<br>và các bạn đã lắng nghe!</h1>
+        <p class="thanks-sub">Em rất mong nhận được câu hỏi và góp ý.</p>
+      </div>
+      <div class="cover-bottom">
+        <hr>
+        <div class="cover-meta">
+          <div><div class="label">SVTH</div><div class="value">Trần Ngọc Lương — 2351170604 (65KTPM)</div></div>
+          <div style="text-align:right;"><div class="label">GVHD</div><div class="value">TS. Lê Nguyễn Tuấn Thành</div></div>
+        </div>
       </div>
     </section>
 
@@ -361,7 +502,7 @@
 
 <div class="controls">
   <button id="prevBtn" aria-label="Slide trước">‹</button>
-  <span id="counter">1 / 10</span>
+  <span id="counter">1 / 13</span>
   <button id="nextBtn" aria-label="Slide sau">›</button>
 </div>
 

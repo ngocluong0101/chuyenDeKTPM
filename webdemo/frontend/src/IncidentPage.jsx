@@ -19,6 +19,10 @@ const baselinePoint = (t, i) => ({
   t, usage: 34 + jitter(i) * 6, latency: 120 + jitter(i + 99) * 30, error: Math.max(0.05, 0.2 + jitter(i + 7) * 0.2),
 });
 
+// Cùng công thức với SimEnv.snapshot() trong demo/env.py: độ trễ và lỗi chỉ tăng vọt khi pool gần đầy
+const modelLatency = (usagePct) => { const u = usagePct / 100; return 120 + 40 * u + 3000 * Math.max(0, (u - 0.7) / 0.3) ** 2; };
+const modelError = (usagePct) => { const u = usagePct / 100; return 0.2 + 35 * Math.max(0, (u - 0.85) / 0.15) ** 2; };
+
 const short = (v) => {
   if (Array.isArray(v)) return `[${v.length} phần tử]`;
   if (typeof v === 'string') return v.length > 54 ? v.slice(0, 52) + '…' : v;
@@ -35,6 +39,7 @@ const STATUS = {
   mitigated: ['Đã khắc phục tạm', 'good'],
   escalated: ['Đã chuyển kỹ sư (leo thang)', 'warn'],
   halted: ['Dừng: kỹ sư từ chối', 'bad'],
+  failed: ['Dừng do lỗi: cần kỹ sư xử lý', 'bad'],
 };
 
 function baseline() {
@@ -120,12 +125,13 @@ export default function IncidentPage({ meta, plan, planLabel, onGoPrepare }) {
       setAwaiting(null);
       setFinal(ev);
       setPhase('done');
-      const last = ev.status.startsWith('halted') ? 'halted' : null;
+      const last = ev.status.startsWith('halted') ? 'halted' : ev.status === 'completed' ? null : 'failed';
       setIncStatus((cur) => last || (cur === 'escalated' ? 'escalated' : cur === 'mitigated' ? 'mitigated' : 'working'));
       addFeed({ kind: 'end', ev });
     } else if (ev.type === 'error') {
       setErr(ev.text);
       setPhase('done');
+      setIncStatus('failed');
     }
   };
 
@@ -163,11 +169,15 @@ export default function IncidentPage({ meta, plan, planLabel, onGoPrepare }) {
         i += 1;
         const k = i / RAMP_POINTS;
         const e = k * k * (3 - 2 * k);
+        const usage = from.usage + (tgt.usage_pct - from.usage) * e;
+        // phần "nguyên nhân khác" (vd. kịch bản healthy) = chênh lệch giữa chỉ số đích và công thức theo pool
+        const extraLat = tgt.latency_ms - modelLatency(tgt.usage_pct);
+        const extraErr = tgt.error_pct - modelError(tgt.usage_pct);
         const p = {
           t: from.t + i * T_STEP,
-          usage: from.usage + (tgt.usage_pct - from.usage) * e,
-          latency: from.latency + (tgt.latency_ms - from.latency) * e,
-          error: from.error + (tgt.error_pct - from.error) * e,
+          usage,
+          latency: modelLatency(usage) + (from.latency - modelLatency(from.usage)) * (1 - e) + extraLat * e,
+          error: Math.max(0.05, modelError(usage) + (from.error - modelError(from.usage)) * (1 - e) + extraErr * e),
         };
         setSeries((s) => [...s, p]);
         setAlerted((a) => {
@@ -290,11 +300,13 @@ export default function IncidentPage({ meta, plan, planLabel, onGoPrepare }) {
               </div>
               <pre className="audit">{final.audit.length ? final.audit.join('\n') : '(không có hành động nào)'}</pre>
               <p className="muted note">LLexus chỉ <b>khắc phục tạm</b> theo Plan đã duyệt; tìm nguyên nhân gốc (RCA) là quy trình riêng sau sự cố, chuyển cho kỹ sư/đội DBA.</p>
-              <div className="row">
-                <button onClick={repeat} disabled={rep && rep.loading}>Chạy lại 10 lần (kiểm tra tính xác định)</button>
-                {rep && !rep.loading && !rep.error && <span className={rep.same === rep.n ? 'ok' : 'badtxt'}>{rep.same}/{rep.n} lần cho cùng đường đi: {rep.path.join(' → ')}</span>}
-                {rep && rep.error && <span className="badtxt">{rep.error}</span>}
-              </div>
+              {final.status === 'completed' && (
+                <div className="row">
+                  <button onClick={repeat} disabled={rep && rep.loading}>Chạy lại 10 lần (kiểm tra tính xác định)</button>
+                  {rep && !rep.loading && !rep.error && <span className={rep.same === rep.n ? 'ok' : 'badtxt'}>{rep.same}/{rep.n} lần cho cùng đường đi: {rep.path.join(' → ')}</span>}
+                  {rep && rep.error && <span className="badtxt">{rep.error}</span>}
+                </div>
+              )}
             </div>
           )}
         </div>

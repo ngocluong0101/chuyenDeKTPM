@@ -124,7 +124,7 @@ export default function FlowChart({ plan, trace = [], upto = 0, tools = {} }) {
             : `M${x1} ${y1} C${x1} ${y1 + 38},${x2} ${y2 - 38},${x2} ${y2}`;
           const on = taken.has(e.from + '>' + e.to);
           return (
-            <g key={e.from + '>' + e.to}>
+            <g key={e.from + '>' + e.to + e.lab}>
               <path d={path} className={'edge' + (on ? ' taken' : '')} markerEnd={`url(#ar-${mid})`} />
               {e.lab && (
                 <text x={x1 + (off < 0 ? -26 : 8)} y={y1 + 14} className="elabel">

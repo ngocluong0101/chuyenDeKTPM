@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="940" viewBox="0 0 1600 940" font-family="'Noto Sans','Segoe UI',Arial,sans-serif">
+  <!-- Hình 4.1. Kiến trúc logic tham khảo (lấy cảm hứng từ LLexus). Nguồn để xuất PNG cùng tên. -->
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#4a5563"/>
+    </marker>
+    <marker id="aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#c07a10"/>
+    </marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#1f7a4d"/>
+    </marker>
+    <style>
+      .box{fill:#fff;stroke:#7d93b5;stroke-width:1.6}
+      .t{font-size:18px;font-weight:700;fill:#1d2733;text-anchor:middle}
+      .s{font-size:14px;fill:#4a5563;text-anchor:middle}
+      .ln{fill:none;stroke:#4a5563;stroke-width:2;marker-end:url(#a)}
+      .lbl{font-size:14px;fill:#4a5563}
+      .llm rect{fill:#f2a541}
+      .llm text{font-size:11px;font-weight:700;fill:#3a2500;text-anchor:middle}
+      .val{fill:#fff7e6;stroke:#e0a33a;stroke-width:1.4}
+      .human{fill:#fff1d6;stroke:#e0a33a;stroke-width:2}
+      .cyl{fill:#fff;stroke:#7d93b5;stroke-width:1.6}
+    </style>
+  </defs>
+
+  <rect width="1600" height="940" fill="#ffffff"/>
+
+  <!-- ============ LÀN 1: NGOẠI TUYẾN ============ -->
+  <rect x="10" y="10" width="1580" height="420" rx="16" fill="#f3f7fd" stroke="#c9d8ef" stroke-width="1.5"/>
+  <text x="34" y="44" font-size="19" font-weight="700" fill="#2b5797">① NGOẠI TUYẾN — khi TSG được tạo hoặc sửa</text>
+
+  <!-- đầu vào -->
+  <rect class="box" x="40" y="100" width="200" height="70" rx="10"/>
+  <text class="t" x="140" y="130">TSG</text>
+  <text class="s" x="140" y="153">tài liệu xử lý sự cố</text>
+  <rect class="box" x="40" y="200" width="200" height="70" rx="10"/>
+  <text class="t" x="140" y="230">Danh mục công cụ</text>
+  <text class="s" x="140" y="253">tên, mô tả, tham số</text>
+
+  <!-- Planner -->
+  <rect x="280" y="66" width="820" height="262" rx="14" fill="#ffffff" stroke="#2b5797" stroke-width="2"/>
+  <text x="300" y="94" font-size="17" font-weight="700" fill="#2b5797">Planner <tspan font-weight="400" fill="#4a5563" font-size="14">— mỗi thành phần là một lời gọi LLM riêng, có bước tự kiểm tra</tspan></text>
+
+  <path class="ln" d="M240 135 C 280 135 280 150 318 150"/>
+  <path class="ln" d="M240 235 C 285 235 280 162 318 162"/>
+  <rect class="box" x="320" y="120" width="220" height="70" rx="10"/>
+  <text class="t" x="430" y="150">Tool Selection</text>
+  <text class="s" x="430" y="173">chọn công cụ liên quan</text>
+  <rect class="box" x="590" y="120" width="220" height="70" rx="10"/>
+  <text class="t" x="700" y="150">Plan Schema Extractor</text>
+  <text class="s" x="700" y="173">dựng khung lưu đồ</text>
+  <rect class="box" x="860" y="120" width="220" height="70" rx="10"/>
+  <text class="t" x="970" y="150">Step Details Extractor</text>
+  <text class="s" x="970" y="173">công cụ, tham số từng bước</text>
+  <path class="ln" d="M540 155 H588"/>
+  <path class="ln" d="M810 155 H858"/>
+
+  <g class="llm"><rect x="496" y="111" width="40" height="18" rx="4"/><text x="516" y="124">LLM</text></g>
+  <g class="llm"><rect x="766" y="111" width="40" height="18" rx="4"/><text x="786" y="124">LLM</text></g>
+  <g class="llm"><rect x="1036" y="111" width="40" height="18" rx="4"/><text x="1056" y="124">LLM</text></g>
+
+  <!-- Validation dưới mỗi thành phần -->
+  <g>
+    <rect class="val" x="350" y="240" width="160" height="36" rx="18"/>
+    <text class="s" x="430" y="263" fill="#8a5a00">Validation</text>
+    <path class="ln" d="M415 190 V238"/>
+    <path d="M445 240 V192" fill="none" stroke="#c07a10" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#aw)"/>
+    <rect class="val" x="620" y="240" width="160" height="36" rx="18"/>
+    <text class="s" x="700" y="263" fill="#8a5a00">Validation</text>
+    <path class="ln" d="M685 190 V238"/>
+    <path d="M715 240 V192" fill="none" stroke="#c07a10" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#aw)"/>
+    <rect class="val" x="890" y="240" width="160" height="36" rx="18"/>
+    <text class="s" x="970" y="263" fill="#8a5a00">Validation</text>
+    <path class="ln" d="M955 190 V238"/>
+    <path d="M985 240 V192" fill="none" stroke="#c07a10" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#aw)"/>
+    <text class="lbl" x="690" y="308" text-anchor="middle" font-size="13">không hợp lệ → chạy lại thành phần đó kèm lý do; hết số lần thử → phản hồi cho người viết TSG</text>
+  </g>
+
+  <!-- Compiler, Plan, Kỹ sư -->
+  <rect class="box" x="1130" y="120" width="200" height="70" rx="10"/>
+  <text class="t" x="1230" y="150">Plan Compiler</text>
+  <text class="s" x="1230" y="173">quy tắc cố định, không LLM</text>
+  <path class="ln" d="M1080 155 H1128"/>
+
+  <rect x="1370" y="120" width="200" height="70" rx="10" fill="#e8f0fb" stroke="#2b5797" stroke-width="1.8"/>
+  <text class="t" x="1470" y="150">Plan (JSON)</text>
+  <text class="s" x="1470" y="173">dạng lưu đồ</text>
+  <path class="ln" d="M1330 155 H1368"/>
+
+  <rect class="human" x="1370" y="250" width="200" height="80" rx="10"/>
+  <text class="t" x="1470" y="282">Kỹ sư rà soát Plan</text>
+  <text class="s" x="1470" y="306" fill="#8a5a00">Human-in-the-loop</text>
+  <path class="ln" d="M1470 190 V248"/>
+
+  <!-- vòng phản hồi -->
+  <path d="M1370 300 H1200 V378 H25 V135 H38" fill="none" stroke="#c07a10" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#aw)"/>
+  <text x="700" y="406" text-anchor="middle" font-size="15" font-weight="600" fill="#a86600">Phản hồi → kỹ sư sửa TSG (TSG là nguồn chân lý) → chạy lại Planner, lặp tới khi Plan đạt yêu cầu</text>
+
+  <!-- duyệt: xuống làn trực tuyến -->
+  <text x="1482" y="398" font-size="15" font-weight="700" fill="#1f7a4d">Duyệt</text>
+  <text x="1482" y="417" font-size="13" fill="#1f7a4d">approved = true</text>
+
+  <!-- ============ LÀN 2: TRỰC TUYẾN ============ -->
+  <rect x="10" y="450" width="1580" height="420" rx="16" fill="#f2faf5" stroke="#c5e4d0" stroke-width="1.5"/>
+  <path d="M1470 330 V514" fill="none" stroke="#1f7a4d" stroke-width="2.4" marker-end="url(#ag)"/>
+  <text x="34" y="484" font-size="19" font-weight="700" fill="#1f7a4d">② TRỰC TUYẾN — mỗi khi có sự cố mới</text>
+
+  <rect x="40" y="540" width="200" height="86" rx="10" fill="#fdeeee" stroke="#d9534f" stroke-width="1.8"/>
+  <text class="t" x="140" y="572">Sự cố mới</text>
+  <text class="s" x="140" y="595">giám sát tạo khi</text>
+  <text class="s" x="140" y="614">chỉ số vượt ngưỡng</text>
+  <path class="ln" d="M240 583 H328"/>
+
+  <rect x="330" y="520" width="580" height="132" rx="12" fill="#ffffff" stroke="#1f7a4d" stroke-width="2.4"/>
+  <text class="t" x="620" y="552" font-size="20">Executor (có trạng thái)</text>
+  <text class="s" x="620" y="580">① Lấy Plan liên quan  ·  ② Chạy từng bước theo lưu đồ</text>
+  <text class="s" x="620" y="604">③ Rẽ nhánh bằng biểu thức xác định — LLM không quyết định luồng</text>
+  <text class="s" x="620" y="628">④ Tạm dừng / tiếp tục khi chờ sự kiện (Event)</text>
+
+  <!-- kho Plan -->
+  <g>
+    <path class="cyl" d="M1370 524 a100 14 0 0 1 200 0 v64 a100 14 0 0 1 -200 0z"/>
+    <path d="M1370 524 a100 14 0 0 0 200 0" fill="none" stroke="#7d93b5" stroke-width="1.6"/>
+    <text class="t" x="1470" y="566">Kho Plan đã duyệt</text>
+  </g>
+  <path class="ln" d="M1370 560 H912"/>
+  <text class="lbl" x="1140" y="550" text-anchor="middle">Plan liên quan</text>
+
+  <!-- kho trạng thái -->
+  <g>
+    <path class="cyl" d="M330 734 a120 14 0 0 1 240 0 v66 a120 14 0 0 1 -240 0z"/>
+    <path d="M330 734 a120 14 0 0 0 240 0" fill="none" stroke="#7d93b5" stroke-width="1.6"/>
+    <text class="t" x="450" y="776">Kho trạng thái</text>
+    <text class="s" x="450" y="798">tham số và kết quả từng bước</text>
+  </g>
+  <path d="M450 654 V716" fill="none" stroke="#4a5563" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+
+  <!-- đầu ra -->
+  <rect x="630" y="720" width="280" height="94" rx="10" fill="#f5f6f8" stroke="#7d93b5" stroke-width="1.6"/>
+  <text class="t" x="770" y="750">Nhật ký sự cố</text>
+  <text class="s" x="770" y="774">ghi mọi hành động và quyết định;</text>
+  <text class="s" x="770" y="795">đóng sự cố hoặc leo thang cho kỹ sư</text>
+  <path class="ln" d="M770 652 V718"/>
+
+  <!-- công cụ -->
+  <rect x="990" y="636" width="320" height="206" rx="12" fill="#ffffff" stroke="#1f7a4d" stroke-width="1.6" stroke-dasharray="7 5"/>
+  <text x="1010" y="664" font-size="16" font-weight="700" fill="#1f7a4d">Công cụ đã đăng ký</text>
+  <rect class="box" x="1010" y="680" width="280" height="66" rx="10"/>
+  <text class="t" x="1150" y="706" font-size="16">Script tool</text>
+  <text class="s" x="1150" y="728">chạy xác định: lấy metrics, đóng phiên…</text>
+  <rect class="box" x="1010" y="758" width="280" height="66" rx="10"/>
+  <text class="t" x="1150" y="784" font-size="16">Semantic tool</text>
+  <text class="s" x="1150" y="806">LLM đọc hiểu trong phạm vi 1 bước</text>
+  <g class="llm"><rect x="1246" y="750" width="40" height="18" rx="4"/><text x="1266" y="763">LLM</text></g>
+  <path class="ln" d="M910 625 H950 V720 H988"/>
+  <text class="lbl" x="944" y="712" text-anchor="start" transform="rotate(-90 944 712)" font-size="13">gọi công cụ</text>
+
+  <!-- hệ thống -->
+  <rect x="1370" y="690" width="200" height="120" rx="10" fill="#eef0f3" stroke="#5f6b7a" stroke-width="1.8"/>
+  <text class="t" x="1470" y="724">Hệ thống vận hành</text>
+  <text class="s" x="1470" y="750">log · metrics</text>
+  <text class="s" x="1470" y="771">cơ sở dữ liệu · máy chủ</text>
+  <text class="s" x="1470" y="792">(qua quyền của Executor)</text>
+  <path d="M1312 750 H1368" fill="none" stroke="#4a5563" stroke-width="2" marker-start="url(#a)" marker-end="url(#a)"/>
+
+  <!-- ============ CHÚ THÍCH ============ -->
+  <g transform="translate(40 908)">
+    <g class="llm"><rect x="0" y="-13" width="40" height="18" rx="4"/><text x="20" y="0">LLM</text></g>
+    <text class="lbl" x="50" y="1">thành phần có gọi LLM</text>
+    <rect x="260" y="-15" width="30" height="20" rx="4" class="human"/>
+    <text class="lbl" x="300" y="1">con người tham gia</text>
+    <path d="M470 -5 H530" fill="none" stroke="#c07a10" stroke-width="2.2" stroke-dasharray="8 6" marker-end="url(#aw)"/>
+    <text class="lbl" x="542" y="1">vòng phản hồi / chạy lại</text>
+    <path d="M760 -5 H820" fill="none" stroke="#1f7a4d" stroke-width="2.4" marker-end="url(#ag)"/>
+    <text class="lbl" x="832" y="1">Plan đã duyệt chuyển sang trực tuyến</text>
+    <text class="lbl" x="1540" y="1" text-anchor="end" font-style="italic">Kiến trúc logic tham khảo, lấy cảm hứng từ LLexus [1]</text>
+  </g>
+</svg>

@@ -186,7 +186,7 @@ export default function PreparePage({ meta, onApprove, onGoIncident }) {
             <textarea value={liveTsg} onChange={(e) => setLiveTsg(e.target.value)} rows={7} spellCheck={false} />
             <div className="row">
               <button onClick={liveGenerate} disabled={liveRun || !(meta && meta.ollama) || !liveTsg.trim()}>{liveRun ? 'Planner đang chạy…' : 'Sinh Plan live'}</button>
-              {!(meta && meta.ollama) && <span className="muted">Ollama chưa chạy.</span>}
+              {!(meta && meta.ollama) && <span className="muted">Ollama chưa chạy hoặc chưa có model.</span>}
             </div>
             {liveLog.length > 0 && <pre className="log small">{liveLog.join('\n')}</pre>}
           </details>

@@ -37,7 +37,7 @@ export default function App() {
         <div className="chips">
           <span className="chip">Môi trường mô phỏng</span>
           {meta && <span className="chip">Mô hình: {meta.model}</span>}
-          {meta && <span className={'chip ' + (meta.ollama ? 'good' : 'bad')}>Ollama: {meta.ollama ? 'đang chạy' : 'chưa chạy (không bắt buộc)'}</span>}
+          {meta && <span className={'chip ' + (meta.ollama ? 'good' : 'bad')}>Ollama: {meta.ollama ? 'sẵn sàng' : 'chưa có model (không bắt buộc)'}</span>}
         </div>
       </header>
 
